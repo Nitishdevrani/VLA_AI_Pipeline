@@ -1,0 +1,45 @@
+{
+  "instruction": "go home",
+  "template": {
+    "missions": [
+      {
+        "intent": "go_home",
+        "targets": {
+          "ids": [],
+          "rows": [],
+          "all": false,
+          "description": null
+        },
+        "return_home": false
+      }
+    ],
+    "question": null,
+    "reason": null
+  },
+  "check": {
+    "status": "ok",
+    "message": "",
+    "missions": [
+      {
+        "intent": "go_home",
+        "entries": [],
+        "rows": [],
+        "all": false,
+        "return_home": false
+      }
+    ],
+    "skipped": []
+  },
+  "plan": {
+    "steps": [
+      {
+        "op": "routine",
+        "name": "BASE_HOME"
+      }
+    ],
+    "summary": "Return to base."
+  },
+  "status": "ok",
+  "message": "",
+  "latency_s": 0.7005000810022466
+}

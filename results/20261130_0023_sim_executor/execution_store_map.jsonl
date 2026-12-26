@@ -1,0 +1,2 @@
+{"op": "perception", "mode": "mapping", "i": 0, "ok": true, "pid": 2530954, "log": "/out/exec_store_map/mapping_launch.log", "nodes_up_s": 2.0, "first_detection_img_s": 11.8, "wall_s": 11.8, "sim_s": 10.6}
+{"op": "store_map", "i": 1, "ok": true, "map_file": "/home/frasky_ws_container/catkin_ws/src/frasky_ws/frasky_detection/crop_map_db/test_mapping.json", "n_entries": 246, "result": true, "n_after": 246, "wall_s": 0.2, "sim_s": 0.1}

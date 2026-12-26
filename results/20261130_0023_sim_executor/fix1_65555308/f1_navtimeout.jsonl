@@ -1,0 +1,2 @@
+{"op": "goal", "grape_id": 392, "x": -11.9118, "y": 7.0924, "qz": -0.0002, "qw": 1.0, "i": 0, "ok": true, "wall_s": 1.0, "sim_s": 0.9}
+{"op": "routine", "name": "NAV", "i": 1, "ok": false, "aborted": true, "abort_calls": ["/robot_frasky/RoutineExit", "/auto2ark/cancelGoal"], "idle_after_abort": true, "pose_after": [-1.177, 1.558, -73.4], "wall_s": 5.5, "sim_s": 5.1, "fatal": true}

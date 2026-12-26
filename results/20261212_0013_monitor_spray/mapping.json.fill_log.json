@@ -1,0 +1,200 @@
+{
+ "sides": {
+  "-1.08": {
+   "n": 44,
+   "standoff_dy": -0.6665738517793557,
+   "yaw": -3.1372259598803827,
+   "along": 0.28690377881015083
+  },
+  "0.11": {
+   "n": 22,
+   "standoff_dy": 1.2020115672735043,
+   "yaw": -0.03149221154898845,
+   "along": 0.26782288820897077
+  },
+  "1.92": {
+   "n": 45,
+   "standoff_dy": -0.7311860371256196,
+   "yaw": 3.1338472007057945,
+   "along": 0.28394376155994727
+  },
+  "3.12": {
+   "n": 23,
+   "standoff_dy": 1.1400370850808472,
+   "yaw": -0.0140825112979177,
+   "along": 0.26624348674342796
+  },
+  "4.92": {
+   "n": 45,
+   "standoff_dy": -0.7178687609269154,
+   "yaw": 3.1258618837782324,
+   "along": 0.28232334039096596
+  },
+  "6.12": {
+   "n": 38,
+   "standoff_dy": 0.9773473036653657,
+   "yaw": -0.0001727675009437543,
+   "along": 0.2721039477951672
+  }
+ },
+ "grasp_rest": {
+  "position": {
+   "x": 0.2968532326558768,
+   "y": -0.20275915449989904,
+   "z": 1.1772392227284425
+  },
+  "orientation": {
+   "x": 0.0017380958078660636,
+   "y": -0.6947436404847244,
+   "z": 0.7186633349633907,
+   "w": 0.02910825311576706
+  }
+ },
+ "filled": [
+  {
+   "id": 11,
+   "robot_pose": true,
+   "grasping_pose": true
+  },
+  {
+   "id": 12,
+   "robot_pose": true,
+   "grasping_pose": true
+  },
+  {
+   "id": 39,
+   "robot_pose": true,
+   "grasping_pose": true
+  },
+  {
+   "id": 64,
+   "robot_pose": true,
+   "grasping_pose": true
+  },
+  {
+   "id": 55,
+   "robot_pose": true,
+   "grasping_pose": true
+  },
+  {
+   "id": 78,
+   "robot_pose": true,
+   "grasping_pose": true
+  },
+  {
+   "id": 131,
+   "robot_pose": true,
+   "grasping_pose": true
+  },
+  {
+   "id": 130,
+   "robot_pose": true,
+   "grasping_pose": true
+  },
+  {
+   "id": 135,
+   "robot_pose": true,
+   "grasping_pose": true
+  },
+  {
+   "id": 137,
+   "robot_pose": true,
+   "grasping_pose": true
+  },
+  {
+   "id": 144,
+   "robot_pose": true,
+   "grasping_pose": true
+  },
+  {
+   "id": 139,
+   "robot_pose": true,
+   "grasping_pose": true
+  },
+  {
+   "id": 145,
+   "robot_pose": true,
+   "grasping_pose": true
+  },
+  {
+   "id": 147,
+   "robot_pose": true,
+   "grasping_pose": true
+  },
+  {
+   "id": 146,
+   "robot_pose": true,
+   "grasping_pose": true
+  },
+  {
+   "id": 149,
+   "robot_pose": true,
+   "grasping_pose": true
+  },
+  {
+   "id": 148,
+   "robot_pose": true,
+   "grasping_pose": true
+  },
+  {
+   "id": 151,
+   "robot_pose": true,
+   "grasping_pose": true
+  },
+  {
+   "id": 150,
+   "robot_pose": true,
+   "grasping_pose": true
+  },
+  {
+   "id": 153,
+   "robot_pose": true,
+   "grasping_pose": true
+  },
+  {
+   "id": 262,
+   "robot_pose": true,
+   "grasping_pose": true
+  },
+  {
+   "id": 264,
+   "robot_pose": true,
+   "grasping_pose": true
+  },
+  {
+   "id": 332,
+   "robot_pose": true,
+   "grasping_pose": true
+  },
+  {
+   "id": 342,
+   "robot_pose": true,
+   "grasping_pose": true
+  },
+  {
+   "id": 349,
+   "robot_pose": true,
+   "grasping_pose": true
+  },
+  {
+   "id": 358,
+   "robot_pose": true,
+   "grasping_pose": true
+  },
+  {
+   "id": 369,
+   "robot_pose": true,
+   "grasping_pose": true
+  },
+  {
+   "id": 389,
+   "robot_pose": true,
+   "grasping_pose": true
+  },
+  {
+   "id": 390,
+   "robot_pose": true,
+   "grasping_pose": true
+  }
+ ]
+}

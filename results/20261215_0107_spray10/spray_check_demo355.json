@@ -1,0 +1,73 @@
+[
+ {
+  "id": 355,
+  "spray_ok": true,
+  "samples": 287,
+  "sim_grape": 15,
+  "row_end": false,
+  "filled_pose": false,
+  "nav_align": {
+   "before": [
+    0.176,
+    -0.004,
+    -0.5
+   ],
+   "after": [
+    0.012,
+    -0.003,
+    -0.5
+   ],
+   "aligned": true,
+   "align_wall_s": 6.1
+  },
+  "spray_phase_samples": 98,
+  "nozzle_excursion_m": 0.562,
+  "t_spray": [
+   1797296465.593,
+   1797296476.873
+  ],
+  "nozzle": {
+   "along_m": -0.049,
+   "along_range_m": [
+    -0.069,
+    0.017
+   ],
+   "vert_m": -0.107,
+   "dist_m": 0.117,
+   "nearest_grape": 15,
+   "hits_target": true
+  },
+  "camera": {
+   "along_m": -0.191,
+   "along_range_m": [
+    -0.209,
+    -0.126
+   ],
+   "vert_m": -0.129,
+   "dist_m": 0.231,
+   "nearest_grape": 16,
+   "hits_target": false
+  },
+  "C_1": {
+   "along_m": 0.01,
+   "along_range_m": [
+    -0.016,
+    0.074
+   ],
+   "vert_m": 0.107,
+   "dist_m": 0.107,
+   "nearest_grape": 15,
+   "hits_target": true
+  },
+  "picked_real_camera": {
+   "grape": 16,
+   "dist_m": 0.145,
+   "along_vs_target_m": -0.221
+  },
+  "picked_as_C_1": {
+   "grape": 15,
+   "dist_m": 0.065,
+   "along_vs_target_m": -0.027
+  }
+ }
+]

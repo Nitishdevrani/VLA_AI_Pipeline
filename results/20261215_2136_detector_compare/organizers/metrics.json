@@ -1,0 +1,24 @@
+{
+ "file": "/leonardo_work/AIBST_AGROROBT/ndevrani/experiments/live_61625/result/test_mapping.json",
+ "entries": 280,
+ "unique_ids": 280,
+ "official_pct": 103.7,
+ "verified_grapes": 243,
+ "verified_pct": 90.0,
+ "duplicate_entries": 16,
+ "unmatched_entries": 21,
+ "id_equals_sim_id": 0,
+ "matched_by": {
+  "grape_pose": 259
+ },
+ "mean_err_m": 0.057,
+ "max_err_m": 0.107,
+ "per_row_side": {
+  "1-45": 41,
+  "46-90": 44,
+  "91-135": 37,
+  "136-180": 44,
+  "181-225": 33,
+  "226-270": 44
+ }
+}

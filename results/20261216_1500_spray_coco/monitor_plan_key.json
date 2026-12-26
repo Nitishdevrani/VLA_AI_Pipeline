@@ -1,0 +1,38 @@
+[
+ {
+  "id": 247,
+  "sim_grape": 42,
+  "row_end": false,
+  "filled_pose": false
+ },
+ {
+  "id": 279,
+  "sim_grape": 64,
+  "row_end": false,
+  "filled_pose": false
+ },
+ {
+  "id": 127,
+  "sim_grape": 111,
+  "row_end": false,
+  "filled_pose": false
+ },
+ {
+  "id": 160,
+  "sim_grape": 179,
+  "row_end": true,
+  "filled_pose": false
+ },
+ {
+  "id": 44,
+  "sim_grape": 217,
+  "row_end": false,
+  "filled_pose": false
+ },
+ {
+  "id": 101,
+  "sim_grape": 228,
+  "row_end": false,
+  "filled_pose": false
+ }
+]

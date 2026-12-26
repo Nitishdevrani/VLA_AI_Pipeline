@@ -1,0 +1,147 @@
+ok  Photograph grape 12 and return to base. 6 2.610102660022676
+[01:51:45] start executor: python3 -u -m vinepilot.execute /out/plan_photo12.json --map /out/crop_map_db/test_mapping.json --out /out/cli_a ; echo EXIT=$?
+[01:52:04] NAV running: {"sim_time": 4939.2, "routine_running": true, "robot_state": 0}
+[01:52:11] POST /stop -> 200 {"stopped": false, "run_dir": "/out/runs/20261130_015207_stop1", "stop_executor_exit": 0} (4.3 s)
+[01:52:12] executor log tail:
+[0] {"op": "perception", "mode": "navigation", "i": 0, "ok": true, "pid": 2966294, "log": "/out/cli_a/navigation_launch.log", "nodes_up_s": 2.0, "first_detection_img_s": 12.2, "wall_s": 12.3, "sim_s": 10.7}
+[1] {"op": "goal", "grape_id": 12, "x": -2.9211, "y": 1.1966, "qz": 0.0, "qw": 1.0, "i": 1, "ok": true, "wall_s": 1.0, "sim_s": 0.9}
+[INFO] [1795999923.651131, 4938.860000]: calling NAV
+[INFO] [1795999929.666214, 4943.983000]: {'routine': 'NAV', 'result': 'done', 'saw_true': True, 'wall_s': 6.0, 'sim_s': 5.1}
+[2] {"op": "routine", "name": "NAV", "i": 2, "ok": true, "pose_after": [-1.434, 0.707, -34.4], "note": "the stop flag was set while this routine ran (it was ended from outside)", "wall_s": 6.0, "sim_s": 5.1}
+[3] {"op": "routine", "name": "APPROACH", "i": 3, "ok": false, "fatal": true, "stopped": true, "error": "stopped by stop flag"}
+stopped perception: {'stopped': 'navigation', 'stop_s': 1.8}
+STOPPED (stopped by stop flag): 4 step records, 0 of 1 grapes done, 0 grape(s) skipped after NAV failures, 24.5 s wall, log /out/cli_a/execution.jsonl
+EXIT=3
+
+[01:52:12] record: {"op": "perception", "mode": "navigation", "i": 0, "ok": true, "pid": 2966294, "log": "/out/cli_a/navigation_launch.log", "nodes_up_s": 2.0, "first_detection_img_s": 12.2, "wall_s": 12.3, "sim_s": 10.7}
+[01:52:12] record: {"op": "goal", "grape_id": 12, "x": -2.9211, "y": 1.1966, "qz": 0.0, "qw": 1.0, "i": 1, "ok": true, "wall_s": 1.0, "sim_s": 0.9}
+[01:52:12] record: {"op": "routine", "name": "NAV", "i": 2, "ok": true, "pose_after": [-1.434, 0.707, -34.4], "note": "the stop flag was set while this routine ran (it was ended from outside)", "wall_s": 6.0, "sim_s": 5.1}
+[01:52:12] record: {"op": "routine", "name": "APPROACH", "i": 3, "ok": false, "fatal": true, "stopped": true, "error": "stopped by stop flag"}
+[01:52:12] routines.jsonl: {"routine": "NAV", "result": "done", "saw_true": true, "wall_s": 6.0, "sim_s": 5.1}
+
+[01:52:33] after stop:
+x: -5.632125621557014 y: 1.5131814605677465 z: 0.13226598741797807 --- 
+x: -5.632394655211379 y: 1.51335278311904 z: 0.13226603535648696 --- 
+x: -5.6326651795109965 y: 1.5135250056029401 z: 0.1322660565161503 --- 
+routine_status False
+flag true
+[01:52:33] status: {"sim_time": 4965.5, "routine_running": false, "robot_state": 1, "last_call": "", "feeds": [{"topic": "/robot_frasky/camera/color/image_raw", "hz": 18.7, "age_s": 23.5}, {"topic": "/robot_frasky/detection_img", "hz": 18.8, "age_s": 23.6}], "execution": null}
+[01:52:40] start executor: python3 -u -m vinepilot.execute /out/plan_photo12.json --map /out/crop_map_db/test_mapping.json --out /out/cli_b ; echo EXIT=$?
+[01:52:45] executor log tail:
+vinepilot.execute: the stop flag /vinepilot/stop is set (a Stop was pressed); not starting. Run again with --clear-stop once the robot may move (the page's Run clears it too)
+EXIT=2
+
+[01:52:45] records: []
+[01:52:53] start executor: python3 -u -m vinepilot.execute /out/plan_photo12.json --map /out/crop_map_db/test_mapping.json --out /out/cli_c --clear-stop; echo EXIT=$?
+[01:53:07] NAV running: {"sim_time": 4995.7, "routine_running": true, "robot_state": 0}
+[01:53:19] before SIGINT:
+x: -4.696515511633855 y: 1.1541399851010992 z: 0.13226669368167288 --- 
+x: -4.684409318765775 y: 1.1359816708532784 z: 0.1322702814246129 --- 
+routine_status True
+flag false
+[01:53:19] SIGINT to srun pid 2654476
+[01:55:12] executor log tail:
+[2] {"op": "routine", "name": "NAV", "i": 2, "ok": true, "pose_after": [-2.783, 1.339, -6.5], "wall_s": 12.5, "sim_s": 10.8}
+srun: sending Ctrl-C to StepId=65560787.5
+[INFO] [1796000000.286778, 5006.959000]: calling APPROACH
+[INFO] [1796000041.356209, 5038.010000]: {'routine': 'APPROACH', 'result': 'done', 'saw_true': True, 'wall_s': 41.1, 'sim_s': 31.1}
+[3] {"op": "routine", "name": "APPROACH", "i": 3, "ok": true, "wall_s": 42.1, "sim_s": 31.9}
+[4] {"op": "capture", "grape_id": 12, "action": "APPROACH", "i": 4, "frames_seen": 434, "ee_excursion_m": 0.895, "pose_at_photo": [-2.779, 1.339, -6.5], "ok": true, "image": "/out/cli_c/12.png", "wall_s": 1.1, "sim_s": 0.9}
+[INFO] [1796000042.457912, 5038.878000]: calling BASE_HOME
+[INFO] [1796000110.021185, 5096.989000]: {'routine': 'BASE_HOME', 'result': 'done', 'saw_true': True, 'wall_s': 67.6, 'sim_s': 58.1}
+[5] {"op": "routine", "name": "BASE_HOME", "i": 5, "ok": true, "pose_after": [-0.201, 0.134, -6.0], "wall_s": 67.6, "sim_s": 58.1}
+stopped perception: {'stopped': 'navigation', 'stop_s': 1.9}
+done: 6 step records, 1 of 1 grapes done, 0 grape(s) skipped after NAV failures, 137.5 s wall, log /out/cli_c/execution.jsonl
+EXIT=0
+
+[01:55:12] record: {"op": "perception", "mode": "navigation", "i": 0, "ok": true, "pid": 2967394, "log": "/out/cli_c/navigation_launch.log", "nodes_up_s": 2.0, "first_detection_img_s": 8.0, "wall_s": 8.0, "sim_s": 7.0}
+[01:55:12] record: {"op": "goal", "grape_id": 12, "x": -2.9211, "y": 1.1966, "qz": 0.0, "qw": 1.0, "i": 1, "ok": true, "wall_s": 1.0, "sim_s": 0.9}
+[01:55:12] record: {"op": "routine", "name": "NAV", "i": 2, "ok": true, "pose_after": [-2.783, 1.339, -6.5], "wall_s": 12.5, "sim_s": 10.8}
+[01:55:12] record: {"op": "routine", "name": "APPROACH", "i": 3, "ok": true, "wall_s": 42.1, "sim_s": 31.9}
+[01:55:12] record: {"op": "capture", "grape_id": 12, "action": "APPROACH", "i": 4, "frames_seen": 434, "ee_excursion_m": 0.895, "pose_at_photo": [-2.779, 1.339, -6.5], "ok": true, "image": "/out/cli_c/12.png", "wall_s": 1.1, "sim_s": 0.9}
+[01:55:12] record: {"op": "routine", "name": "BASE_HOME", "i": 5, "ok": true, "pose_after": [-0.201, 0.134, -6.0], "wall_s": 67.6, "sim_s": 58.1}
+[01:55:34] after SIGINT:
+x: -7.299364099924893 y: 2.3660078904852266 z: 0.13226715122075167 --- 
+x: -7.299728576091336 y: 2.366047358009901 z: 0.1322671582925739 --- 
+x: -7.300078760037376 y: 2.3660852044810348 z: 0.13226716981847197 --- 
+routine_status False
+flag false
+[01:55:34] status: {"sim_time": 5118.6, "routine_running": false, "robot_state": 1, "last_call": "", "feeds": [{"topic": "/robot_frasky/camera/color/image_raw", "hz": 20.8, "age_s": 0.0}, {"topic": "/robot_frasky/detection_img", "hz": 13.0, "age_s": 24.0}], "execution": null}
+[01:55:53] start executor: exec python3 -u -m vinepilot.execute /out/plan_photo12.json --map /out/crop_map_db/test_mapping.json --out /out/cli_c2 --clear-stop
+[01:56:06] NAV running: {"sim_time": 5148.0, "routine_running": true, "robot_state": 0}
+[01:56:16] before SIGINT:
+x: -6.411105719122966 y: 1.9400872021242483 z: 0.13227016136090206 --- 
+x: -5.3168287723194885 y: 1.3878526003240448 z: 0.13226596741777097 --- 
+routine_status False
+flag false
+[01:56:16] SIGINT to srun pid 2767844
+[01:56:24] srun exit code: 3
+[01:56:24] executor log tail:
+[0] {"op": "perception", "mode": "navigation", "i": 0, "ok": true, "pid": 2968668, "log": "/out/cli_c2/navigation_launch.log", "nodes_up_s": 2.0, "first_detection_img_s": 8.1, "wall_s": 8.1, "sim_s": 7.2}
+[1] {"op": "goal", "grape_id": 12, "x": -2.9211, "y": 1.1966, "qz": 0.0, "qw": 1.0, "i": 1, "ok": true, "wall_s": 1.0, "sim_s": 0.9}
+[INFO] [1796000166.805782, 5147.926000]: calling NAV
+[INFO] [1796000175.818234, 5155.428000]: {'routine': 'NAV', 'result': 'done', 'saw_true': True, 'wall_s': 9.0, 'sim_s': 7.5}
+[2] {"op": "routine", "name": "NAV", "i": 2, "ok": true, "pose_after": [-2.731, 1.179, -6.3], "wall_s": 9.0, "sim_s": 7.5}
+[INFO] [1796000176.852597, 5156.255000]: calling APPROACH
+srun: sending Ctrl-C to StepId=65560787.8
+stopped by signal: {'flag_set': True, 'called': ['/robot_frasky/RoutineExit', '/auto2ark/cancelGoal'], 'idle_after': True, 'ok': True, 'busy': True, 'in_routine': 'APPROACH', 'launch': {'stopped': 'navigation', 'stop_s': 1.7}}
+[3] {"op": "routine", "name": "APPROACH", "i": 3, "ok": false, "fatal": true, "stopped": true, "error": "stopped by SIGINT", "after": {"i": 2, "op": "routine", "name": "NAV"}, "stop": {"flag_set": true, "called": ["/robot_frasky/RoutineExit", "/auto2ark/cancelGoal"], "idle_after": true, "ok": true, "busy": true, "in_routine": "APPROACH", "launch": {"stopped": "navigation", "stop_s": 1.7}}}
+STOPPED (stopped by SIGINT): 4 step records, 0 of 1 grapes done, 0 grape(s) skipped after NAV failures, 29.2 s wall, log /out/cli_c2/execution.jsonl
+srun: error: lrdn0084: task 0: Exited with exit code 3
+
+[01:56:24] record: {"op": "perception", "mode": "navigation", "i": 0, "ok": true, "pid": 2968668, "log": "/out/cli_c2/navigation_launch.log", "nodes_up_s": 2.0, "first_detection_img_s": 8.1, "wall_s": 8.1, "sim_s": 7.2}
+[01:56:24] record: {"op": "goal", "grape_id": 12, "x": -2.9211, "y": 1.1966, "qz": 0.0, "qw": 1.0, "i": 1, "ok": true, "wall_s": 1.0, "sim_s": 0.9}
+[01:56:24] record: {"op": "routine", "name": "NAV", "i": 2, "ok": true, "pose_after": [-2.731, 1.179, -6.3], "wall_s": 9.0, "sim_s": 7.5}
+[01:56:24] record: {"op": "routine", "name": "APPROACH", "i": 3, "ok": false, "fatal": true, "stopped": true, "error": "stopped by SIGINT", "after": {"i": 2, "op": "routine", "name": "NAV"}, "stop": {"flag_set": true, "called": ["/robot_frasky/RoutineExit", "/auto2ark/cancelGoal"], "idle_after": true, "ok": true, "busy": true, "in_routine": "APPROACH", "launch": {"stopped": "navigation", "stop_s": 1.7}}}
+[01:56:45] after SIGINT:
+x: -4.770920691126497 y: 1.3168481783963792 z: 0.13226709578698398 --- 
+x: -4.771030906964827 y: 1.3168602231980844 z: 0.13226711927498042 --- 
+x: -4.771155738367939 y: 1.3168739428882044 z: 0.13226713416572794 --- 
+routine_status False
+flag true
+[01:56:45] status: {"sim_time": 5181.6, "routine_running": false, "robot_state": 1, "last_call": "", "feeds": [{"topic": "/robot_frasky/camera/color/image_raw", "hz": 8.6, "age_s": 23.5}, {"topic": "/robot_frasky/detection_img", "hz": 8.6, "age_s": 23.6}], "execution": null}
+[01:57:05] plan 'photograph grape 398' -> ok  Photograph grape 398 and return to base. 6 1.0211883030133322
+[01:57:05] start executor: exec python3 -u -m vinepilot.execute /out/plan_photo398.json --map /out/crop_map_db/test_mapping.json --out /out/cli_c3 --clear-stop
+[01:57:18] NAV running: {"sim_time": 5211.3, "routine_running": true, "robot_state": 0}
+[01:57:21] SIGINT to srun pid 2802618
+[01:57:26] srun exit code: 3
+[01:57:26] executor log tail:
+[0] {"op": "perception", "mode": "navigation", "i": 0, "ok": true, "pid": 2969982, "log": "/out/cli_c3/navigation_launch.log", "nodes_up_s": 2.0, "first_detection_img_s": 8.1, "wall_s": 8.1, "sim_s": 7.1}
+[1] {"op": "goal", "grape_id": 398, "x": -12.4848, "y": 4.3339, "qz": 0.9965, "qw": 0.0831, "i": 1, "ok": true, "wall_s": 1.0, "sim_s": 0.7}
+[INFO] [1796000238.253877, 5210.992000]: calling NAV
+srun: sending Ctrl-C to StepId=65560787.12
+stopped by signal: {'flag_set': True, 'called': ['/robot_frasky/RoutineExit', '/auto2ark/cancelGoal'], 'idle_after': True, 'ok': True, 'busy': True, 'in_routine': 'NAV', 'launch': {'stopped': 'navigation', 'stop_s': 1.7}}
+[2] {"op": "routine", "name": "NAV", "i": 2, "ok": false, "fatal": true, "stopped": true, "error": "stopped by SIGINT", "after": {"i": 1, "op": "goal", "grape_id": 398}, "stop": {"flag_set": true, "called": ["/robot_frasky/RoutineExit", "/auto2ark/cancelGoal"], "idle_after": true, "ok": true, "busy": true, "in_routine": "NAV", "launch": {"stopped": "navigation", "stop_s": 1.7}}}
+STOPPED (stopped by SIGINT): 3 step records, 0 of 1 grapes done, 0 grape(s) skipped after NAV failures, 19.5 s wall, log /out/cli_c3/execution.jsonl
+srun: error: lrdn0084: task 0: Exited with exit code 3
+
+[01:57:26] record: {"op": "perception", "mode": "navigation", "i": 0, "ok": true, "pid": 2969982, "log": "/out/cli_c3/navigation_launch.log", "nodes_up_s": 2.0, "first_detection_img_s": 8.1, "wall_s": 8.1, "sim_s": 7.1}
+[01:57:26] record: {"op": "goal", "grape_id": 398, "x": -12.4848, "y": 4.3339, "qz": 0.9965, "qw": 0.0831, "i": 1, "ok": true, "wall_s": 1.0, "sim_s": 0.7}
+[01:57:26] record: {"op": "routine", "name": "NAV", "i": 2, "ok": false, "fatal": true, "stopped": true, "error": "stopped by SIGINT", "after": {"i": 1, "op": "goal", "grape_id": 398}, "stop": {"flag_set": true, "called": ["/robot_frasky/RoutineExit", "/auto2ark/cancelGoal"], "idle_after": true, "ok": true, "busy": true, "in_routine": "NAV", "launch": {"stopped": "navigation", "stop_s": 1.7}}}
+[01:57:49] after SIGINT:
+x: -2.9948675210096742 y: 1.1912161410242796 z: 0.13226648346665165 --- 
+x: -2.9952526935197383 y: 1.1912292258149406 z: 0.1322664940719182 --- 
+x: -2.995634863322021 y: 1.1912422093128 z: 0.13226650723163483 --- 
+routine_status False
+flag true
+[01:57:49] status: {"sim_time": 5238.1, "routine_running": false, "robot_state": 1, "last_call": "", "feeds": [{"topic": "/robot_frasky/camera/color/image_raw", "hz": 8.9, "age_s": 25.7}, {"topic": "/robot_frasky/detection_img", "hz": 8.9, "age_s": 25.8}], "execution": null}
+[01:58:36] plan 'go back to base' -> ok  Return to base. 1 0.695507705968339
+[01:58:36] start executor: python3 -u -m vinepilot.execute /out/plan_home.json --map /out/crop_map_db/test_mapping.json --out /out/cli_d --clear-stop; echo EXIT=$?
+[01:58:55] srun exit code: 0
+[01:58:55] executor log tail:
+[INFO] [1796000320.236297, 5281.985000]: calling BASE_HOME
+[INFO] [1796000334.257387, 5294.546000]: {'routine': 'BASE_HOME', 'result': 'done', 'saw_true': True, 'wall_s': 14.0, 'sim_s': 12.6}
+[0] {"op": "routine", "name": "BASE_HOME", "i": 0, "ok": true, "pose_after": [-0.108, 0.377, -6.3], "wall_s": 14.0, "sim_s": 12.6}
+done: 1 step records, 0 grape(s) skipped after NAV failures, 17.4 s wall, log /out/cli_d/execution.jsonl
+EXIT=0
+
+[01:58:55] record: {"op": "routine", "name": "BASE_HOME", "i": 0, "ok": true, "pose_after": [-0.108, 0.377, -6.3], "wall_s": 14.0, "sim_s": 12.6}
+[01:58:55] status: {"sim_time": 5295.2, "routine_running": false, "robot_state": 1, "last_call": "", "feeds": [{"topic": "/robot_frasky/camera/color/image_raw", "hz": 17.5, "age_s": 0.1}, {"topic": "/robot_frasky/detection_img", "hz": 9.0, "age_s": 40.2}], "execution": {"state": "stopped", "step": 3, "of": 6, "op": "routine NAV", "instruction": "photograph grape 12", "run_dir": "/out/runs/20261130_015757_1", "exit_code": 3, "failed_step": "routine NAV", "elapsed_s": null, "grapes_done": 0, "grapes_total": 1, "stopped_by": "stopped by SIGINT"}}
+[01:57:57] flag before: true
+[01:57:57] page plan: ok  Photograph grape 12 and return to base. id 1
+[01:57:57] execute -> 200 {"started": "/out/runs/20261130_015757_1"}
+[01:58:09] routine during run -> 409 a plan is running; press Stop first
+[01:58:09] status: {"state": "running", "step": 3, "of": 6, "op": "routine NAV", "instruction": "photograph grape 12", "run_dir": "/out/runs/20261130_015757_1", "exit_code": null, "failed_step": null, "elapsed_s": 12.1, "grapes_done": 0, "grapes_total": 1, "stopped_by": null}
+[01:58:20] POST /stop -> 200 {"stopped": true, "run_dir": "/out/runs/20261130_015817_stop2", "stop_executor_exit": 0}
+[01:58:20] status after stop: {"state": "stopped", "step": 3, "of": 6, "op": "routine NAV", "instruction": "photograph grape 12", "run_dir": "/out/runs/20261130_015757_1", "exit_code": 3, "failed_step": "routine NAV", "elapsed_s": null, "grapes_done": 0, "grapes_total": 1, "stopped_by": "stopped by SIGINT"}
+[01:58:21] flag after: true

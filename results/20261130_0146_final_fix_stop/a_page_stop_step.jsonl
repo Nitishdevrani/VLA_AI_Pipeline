@@ -1,0 +1,1 @@
+{"op": "stop", "exit_routine": true, "i": 0, "called": ["/robot_frasky/RoutineExit", "/auto2ark/cancelGoal"], "idle_after": true, "ok": true, "busy": true, "wall_s": 1.2, "sim_s": 1.1}

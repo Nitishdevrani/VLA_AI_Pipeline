@@ -1,0 +1,1 @@
+False {'state': 'stopped', 'step': 3, 'of': 6, 'op': 'routine NAV', 'instruction': 'photograph grape 12', 'run_dir': '/out/runs/20261130_011737_1', 'exit_code': 1, 'failed_step': 'routine NAV', 'elapsed_s': None}

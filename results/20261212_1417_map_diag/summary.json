@@ -1,0 +1,47 @@
+{
+ "camera_frame": "frasky_realsense_optical_frame",
+ "conv": "optical",
+ "tracks_used": 9391,
+ "tracks_total": 9391,
+ "sides": {
+  "1-45": {
+   "saved": 42,
+   "boxed_not_saved": 2,
+   "in_view_not_boxed": 1,
+   "median_min_depth_m": 0.77,
+   "boxed_share_of_in_view_frames": 0.392
+  },
+  "46-90": {
+   "boxed_not_saved": 1,
+   "saved": 44,
+   "median_min_depth_m": 0.51,
+   "boxed_share_of_in_view_frames": 0.539
+  },
+  "91-135": {
+   "saved": 35,
+   "boxed_not_saved": 8,
+   "in_view_not_boxed": 2,
+   "median_min_depth_m": 0.81,
+   "boxed_share_of_in_view_frames": 0.481
+  },
+  "136-180": {
+   "boxed_not_saved": 1,
+   "saved": 44,
+   "median_min_depth_m": 0.47,
+   "boxed_share_of_in_view_frames": 0.464
+  },
+  "181-225": {
+   "saved": 33,
+   "boxed_not_saved": 6,
+   "in_view_not_boxed": 6,
+   "median_min_depth_m": 0.96,
+   "boxed_share_of_in_view_frames": 0.329
+  },
+  "226-270": {
+   "boxed_not_saved": 1,
+   "saved": 44,
+   "median_min_depth_m": 0.52,
+   "boxed_share_of_in_view_frames": 0.146
+  }
+ }
+}

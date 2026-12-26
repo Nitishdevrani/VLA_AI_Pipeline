@@ -1,0 +1,116 @@
+{
+  "instruction": "spray grape 12",
+  "template": {
+    "missions": [
+      {
+        "intent": "spray",
+        "targets": {
+          "ids": [
+            12
+          ],
+          "rows": [],
+          "all": false,
+          "description": null
+        },
+        "return_home": true
+      }
+    ],
+    "question": null,
+    "reason": null
+  },
+  "check": {
+    "status": "ok",
+    "message": "",
+    "missions": [
+      {
+        "intent": "spray",
+        "entries": [
+          {
+            "id": 12,
+            "confidence": 0.5134692986806234,
+            "grape_pose": {
+              "position": {
+                "x": -2.921147237554791,
+                "y": 0.0965603620543719,
+                "z": 1.1968724465182956
+              },
+              "orientation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": 0.0
+              }
+            },
+            "robot_pose": {
+              "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "orientation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": 0.0
+              }
+            },
+            "grasping_pose": {
+              "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "orientation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "w": 0.0
+              }
+            }
+          }
+        ],
+        "rows": [],
+        "all": false,
+        "return_home": true
+      }
+    ],
+    "skipped": []
+  },
+  "plan": {
+    "steps": [
+      {
+        "op": "perception",
+        "mode": "navigation"
+      },
+      {
+        "op": "goal",
+        "grape_id": 12,
+        "x": -2.9211,
+        "y": 1.1966,
+        "qz": 0.0,
+        "qw": 1.0
+      },
+      {
+        "op": "routine",
+        "name": "NAV"
+      },
+      {
+        "op": "routine",
+        "name": "SPRAY"
+      },
+      {
+        "op": "capture",
+        "grape_id": 12,
+        "action": "SPRAY"
+      },
+      {
+        "op": "routine",
+        "name": "BASE_HOME"
+      }
+    ],
+    "summary": "Drive to grape 12, spray it, and return to base."
+  },
+  "status": "ok",
+  "message": "",
+  "latency_s": 2.1420629489584826
+}

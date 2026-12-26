@@ -1,0 +1,24 @@
+{
+ "file": "/leonardo/home/userexternal/ndevrani/Project/results/20261216_0422_map_finetuned/mapping.json",
+ "entries": 268,
+ "unique_ids": 268,
+ "official_pct": 99.3,
+ "verified_grapes": 261,
+ "verified_pct": 96.7,
+ "duplicate_entries": 1,
+ "unmatched_entries": 6,
+ "id_equals_sim_id": 0,
+ "matched_by": {
+  "grape_pose": 262
+ },
+ "mean_err_m": 0.056,
+ "max_err_m": 0.115,
+ "per_row_side": {
+  "1-45": 43,
+  "46-90": 44,
+  "91-135": 43,
+  "136-180": 44,
+  "181-225": 43,
+  "226-270": 44
+ }
+}

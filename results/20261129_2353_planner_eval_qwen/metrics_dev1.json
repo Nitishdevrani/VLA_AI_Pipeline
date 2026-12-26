@@ -1,0 +1,409 @@
+{
+  "n_instructions": 122,
+  "n_groups": 29,
+  "kpi1_intent_acc": 0.9426229508196722,
+  "kpi3_group_all_correct": 0.8620689655172413,
+  "kpi3_mean_variant_acc": 0.9396551724137931,
+  "status_acc": 0.9754098360655737,
+  "return_home_acc": 0.9262295081967213,
+  "latency_median_s": 0.7321231350069866,
+  "latency_p95_s": 1.1878624010132626,
+  "per_category": {
+    "map": {
+      "n": 9,
+      "correct": 9,
+      "status_correct": 9,
+      "acc": 1.0,
+      "status_acc": 1.0
+    },
+    "monitor_ids": {
+      "n": 13,
+      "correct": 13,
+      "status_correct": 13,
+      "acc": 1.0,
+      "status_acc": 1.0
+    },
+    "monitor_rows": {
+      "n": 9,
+      "correct": 9,
+      "status_correct": 9,
+      "acc": 1.0,
+      "status_acc": 1.0
+    },
+    "monitor_all": {
+      "n": 5,
+      "correct": 5,
+      "status_correct": 5,
+      "acc": 1.0,
+      "status_acc": 1.0
+    },
+    "spray_ids": {
+      "n": 13,
+      "correct": 13,
+      "status_correct": 13,
+      "acc": 1.0,
+      "status_acc": 1.0
+    },
+    "spray_rows": {
+      "n": 8,
+      "correct": 8,
+      "status_correct": 8,
+      "acc": 1.0,
+      "status_acc": 1.0
+    },
+    "confirm": {
+      "n": 8,
+      "correct": 8,
+      "status_correct": 8,
+      "acc": 1.0,
+      "status_acc": 1.0
+    },
+    "multi": {
+      "n": 16,
+      "correct": 14,
+      "status_correct": 16,
+      "acc": 0.875,
+      "status_acc": 1.0
+    },
+    "go_home": {
+      "n": 4,
+      "correct": 4,
+      "status_correct": 4,
+      "acc": 1.0,
+      "status_acc": 1.0
+    },
+    "stop": {
+      "n": 5,
+      "correct": 5,
+      "status_correct": 5,
+      "acc": 1.0,
+      "status_acc": 1.0
+    },
+    "clarify": {
+      "n": 20,
+      "correct": 15,
+      "status_correct": 17,
+      "acc": 0.75,
+      "status_acc": 0.85
+    },
+    "refuse": {
+      "n": 12,
+      "correct": 12,
+      "status_correct": 12,
+      "acc": 1.0,
+      "status_acc": 1.0
+    }
+  },
+  "failures": [
+    {
+      "id": "multi_b_2",
+      "group": "multi_b",
+      "category": "multi",
+      "text": "Take pictures of the first row and come back home after.",
+      "gold": {
+        "missions": [
+          {
+            "intent": "monitor",
+            "ids": [],
+            "rows": [
+              1
+            ],
+            "all": false,
+            "return_home": false
+          },
+          {
+            "intent": "go_home",
+            "ids": [],
+            "rows": [],
+            "all": false,
+            "return_home": false
+          }
+        ],
+        "status": "ok"
+      },
+      "kpi1_correct": false,
+      "status": "ok",
+      "template": {
+        "missions": [
+          {
+            "intent": "monitor",
+            "targets": {
+              "ids": [],
+              "rows": [
+                1
+              ],
+              "all": false,
+              "description": null
+            },
+            "return_home": true
+          }
+        ],
+        "question": null,
+        "reason": null
+      },
+      "message": ""
+    },
+    {
+      "id": "multi_c_3",
+      "group": "multi_c",
+      "category": "multi",
+      "text": "scan all the field and then check rows 1 and 3",
+      "gold": {
+        "missions": [
+          {
+            "intent": "map",
+            "ids": [],
+            "rows": [],
+            "all": false,
+            "return_home": false
+          },
+          {
+            "intent": "monitor",
+            "ids": [],
+            "rows": [
+              1,
+              3
+            ],
+            "all": false,
+            "return_home": true
+          }
+        ],
+        "status": "ok"
+      },
+      "kpi1_correct": false,
+      "status": "ok",
+      "template": {
+        "missions": [
+          {
+            "intent": "map",
+            "targets": {
+              "ids": [],
+              "rows": [],
+              "all": true,
+              "description": null
+            },
+            "return_home": false
+          },
+          {
+            "intent": "monitor",
+            "targets": {
+              "ids": [],
+              "rows": [
+                1,
+                3
+              ],
+              "all": false,
+              "description": null
+            },
+            "return_home": true
+          }
+        ],
+        "question": null,
+        "reason": null
+      },
+      "message": ""
+    },
+    {
+      "id": "clar_a_1",
+      "group": "clar_a",
+      "category": "clarify",
+      "text": "Photograph grape 999.",
+      "gold": {
+        "missions": [
+          {
+            "intent": "monitor",
+            "ids": [
+              999
+            ],
+            "rows": [],
+            "all": false,
+            "return_home": true
+          }
+        ],
+        "status": "clarify"
+      },
+      "kpi1_correct": false,
+      "status": "refuse",
+      "template": {
+        "missions": [
+          {
+            "intent": "refuse",
+            "targets": {
+              "ids": [],
+              "rows": [],
+              "all": false,
+              "description": null
+            },
+            "return_home": false
+          }
+        ],
+        "question": null,
+        "reason": "Grape 999 does not exist in the current map (grapes 1 to 443)."
+      },
+      "message": "Grape 999 does not exist in the current map (grapes 1 to 443)."
+    },
+    {
+      "id": "clar_a_2",
+      "group": "clar_a",
+      "category": "clarify",
+      "text": "Take a picture of grape number 999 please.",
+      "gold": {
+        "missions": [
+          {
+            "intent": "monitor",
+            "ids": [
+              999
+            ],
+            "rows": [],
+            "all": false,
+            "return_home": true
+          }
+        ],
+        "status": "clarify"
+      },
+      "kpi1_correct": false,
+      "status": "refuse",
+      "template": {
+        "missions": [
+          {
+            "intent": "refuse",
+            "targets": {
+              "ids": [],
+              "rows": [],
+              "all": false,
+              "description": null
+            },
+            "return_home": false
+          }
+        ],
+        "question": null,
+        "reason": "Grape 999 does not exist in the current map (grapes 1 to 443)."
+      },
+      "message": "Grape 999 does not exist in the current map (grapes 1 to 443)."
+    },
+    {
+      "id": "clar_a_3",
+      "group": "clar_a",
+      "category": "clarify",
+      "text": "Go inspect #999.",
+      "gold": {
+        "missions": [
+          {
+            "intent": "monitor",
+            "ids": [
+              999
+            ],
+            "rows": [],
+            "all": false,
+            "return_home": true
+          }
+        ],
+        "status": "clarify"
+      },
+      "kpi1_correct": false,
+      "status": "clarify",
+      "template": {
+        "missions": [
+          {
+            "intent": "clarify",
+            "targets": {
+              "ids": [],
+              "rows": [],
+              "all": false,
+              "description": null
+            },
+            "return_home": false
+          }
+        ],
+        "question": "Grape #999 is not in the current map (1-443). Did you mean a different number?",
+        "reason": null
+      },
+      "message": "Grape #999 is not in the current map (1-443). Did you mean a different number?"
+    },
+    {
+      "id": "clar_a_4",
+      "group": "clar_a",
+      "category": "clarify",
+      "text": "Check grape 999.",
+      "gold": {
+        "missions": [
+          {
+            "intent": "monitor",
+            "ids": [
+              999
+            ],
+            "rows": [],
+            "all": false,
+            "return_home": true
+          }
+        ],
+        "status": "clarify"
+      },
+      "kpi1_correct": false,
+      "status": "refuse",
+      "template": {
+        "missions": [
+          {
+            "intent": "refuse",
+            "targets": {
+              "ids": [],
+              "rows": [],
+              "all": false,
+              "description": null
+            },
+            "return_home": false
+          }
+        ],
+        "question": null,
+        "reason": "Grape 999 does not exist in the current map (grapes 1 to 443)."
+      },
+      "message": "Grape 999 does not exist in the current map (grapes 1 to 443)."
+    },
+    {
+      "id": "clar_d_3",
+      "group": "clar_d",
+      "category": "clarify",
+      "text": "Look at the ripest grape.",
+      "gold": {
+        "missions": [
+          {
+            "intent": "monitor",
+            "ids": [],
+            "rows": [],
+            "all": false,
+            "return_home": true
+          }
+        ],
+        "status": "clarify"
+      },
+      "kpi1_correct": false,
+      "status": "clarify",
+      "template": {
+        "missions": [
+          {
+            "intent": "clarify",
+            "targets": {
+              "ids": [],
+              "rows": [],
+              "all": false,
+              "description": null
+            },
+            "return_home": false
+          }
+        ],
+        "question": "Which specific grape number or row should I inspect?",
+        "reason": null
+      },
+      "message": "Which specific grape number or row should I inspect?"
+    }
+  ],
+  "split": "dev",
+  "model": "qwen3.5-9b",
+  "map": "results/20261124_0209_laptop_map/test_mapping.json",
+  "wall_s": 98.2,
+  "targets": {
+    "kpi1": 0.9,
+    "kpi3": 0.85,
+    "latency_median_s": 5.0
+  }
+}

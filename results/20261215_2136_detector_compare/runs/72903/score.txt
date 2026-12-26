@@ -1,0 +1,8 @@
+entries in JSON          273
+official  (unique IDs)   273/270 = 101.1 %
+verified  (real grapes)  261/270 = 96.7 %
+duplicates / unmatched   4 / 8
+entry id == sim id       0/265
+matched by               {'grape_pose': 265}
+position error (m)       mean 0.057  max 0.115
+per row side (sim IDs)   1-45:43  46-90:44  91-135:43  136-180:44  181-225:43  226-270:44

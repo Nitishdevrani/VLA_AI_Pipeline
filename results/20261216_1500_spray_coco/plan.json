@@ -1,0 +1,222 @@
+{
+ "steps": [
+  {
+   "op": "perception",
+   "mode": "navigation"
+  },
+  {
+   "op": "goal",
+   "grape_id": 205,
+   "x": -3.1351,
+   "y": 7.1037,
+   "qz": -0.0032,
+   "qw": 1.0
+  },
+  {
+   "op": "routine",
+   "name": "NAV"
+  },
+  {
+   "op": "routine",
+   "name": "SPRAY"
+  },
+  {
+   "op": "capture",
+   "grape_id": 205,
+   "action": "SPRAY"
+  },
+  {
+   "op": "goal",
+   "grape_id": 214,
+   "x": -5.1705,
+   "y": 7.0969,
+   "qz": 0.0027,
+   "qw": 1.0
+  },
+  {
+   "op": "routine",
+   "name": "NAV"
+  },
+  {
+   "op": "routine",
+   "name": "SPRAY"
+  },
+  {
+   "op": "capture",
+   "grape_id": 214,
+   "action": "SPRAY"
+  },
+  {
+   "op": "goal",
+   "grape_id": 286,
+   "x": -4.7933,
+   "y": 4.2104,
+   "qz": 1.0,
+   "qw": -0.0011
+  },
+  {
+   "op": "routine",
+   "name": "NAV"
+  },
+  {
+   "op": "routine",
+   "name": "SPRAY"
+  },
+  {
+   "op": "capture",
+   "grape_id": 286,
+   "action": "SPRAY"
+  },
+  {
+   "op": "goal",
+   "grape_id": 273,
+   "x": -7.7146,
+   "y": 4.1946,
+   "qz": 1.0,
+   "qw": -0.0032
+  },
+  {
+   "op": "routine",
+   "name": "NAV"
+  },
+  {
+   "op": "routine",
+   "name": "SPRAY"
+  },
+  {
+   "op": "capture",
+   "grape_id": 273,
+   "action": "SPRAY"
+  },
+  {
+   "op": "goal",
+   "grape_id": 144,
+   "x": -10.3832,
+   "y": 4.2554,
+   "qz": -0.0017,
+   "qw": 1.0
+  },
+  {
+   "op": "routine",
+   "name": "NAV"
+  },
+  {
+   "op": "routine",
+   "name": "SPRAY"
+  },
+  {
+   "op": "capture",
+   "grape_id": 144,
+   "action": "SPRAY"
+  },
+  {
+   "op": "goal",
+   "grape_id": 153,
+   "x": -12.3668,
+   "y": 4.2623,
+   "qz": -0.0019,
+   "qw": 1.0
+  },
+  {
+   "op": "routine",
+   "name": "NAV"
+  },
+  {
+   "op": "routine",
+   "name": "SPRAY"
+  },
+  {
+   "op": "capture",
+   "grape_id": 153,
+   "action": "SPRAY"
+  },
+  {
+   "op": "goal",
+   "grape_id": 193,
+   "x": -4.5581,
+   "y": 1.2263,
+   "qz": 1.0,
+   "qw": 0.0044
+  },
+  {
+   "op": "routine",
+   "name": "NAV"
+  },
+  {
+   "op": "routine",
+   "name": "SPRAY"
+  },
+  {
+   "op": "capture",
+   "grape_id": 193,
+   "action": "SPRAY"
+  },
+  {
+   "op": "goal",
+   "grape_id": 48,
+   "x": -11.901,
+   "y": 1.3614,
+   "qz": -0.0013,
+   "qw": 1.0
+  },
+  {
+   "op": "routine",
+   "name": "NAV"
+  },
+  {
+   "op": "routine",
+   "name": "SPRAY"
+  },
+  {
+   "op": "capture",
+   "grape_id": 48,
+   "action": "SPRAY"
+  },
+  {
+   "op": "goal",
+   "grape_id": 66,
+   "x": -9.9612,
+   "y": -1.8971,
+   "qz": 1.0,
+   "qw": 0.0059
+  },
+  {
+   "op": "routine",
+   "name": "NAV"
+  },
+  {
+   "op": "routine",
+   "name": "SPRAY"
+  },
+  {
+   "op": "capture",
+   "grape_id": 66,
+   "action": "SPRAY"
+  },
+  {
+   "op": "goal",
+   "grape_id": 52,
+   "x": -12.2093,
+   "y": -1.8372,
+   "qz": 0.9994,
+   "qw": 0.0357
+  },
+  {
+   "op": "routine",
+   "name": "NAV"
+  },
+  {
+   "op": "routine",
+   "name": "SPRAY"
+  },
+  {
+   "op": "capture",
+   "grape_id": 52,
+   "action": "SPRAY"
+  },
+  {
+   "op": "routine",
+   "name": "BASE_HOME"
+  }
+ ]
+}

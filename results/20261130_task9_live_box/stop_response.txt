@@ -1,0 +1,1 @@
+{"stopped": true, "stop_executor_exit": 0, "run_dir": "/out/runs/20261130_011808_stop"} 200

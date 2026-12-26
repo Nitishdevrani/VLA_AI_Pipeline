@@ -1,0 +1,26 @@
+[
+ {
+  "id": 286,
+  "sim_grape": 57,
+  "row_end": false,
+  "filled_pose": false
+ },
+ {
+  "id": 273,
+  "sim_grape": 70,
+  "row_end": false,
+  "filled_pose": false
+ },
+ {
+  "id": 144,
+  "sim_grape": 124,
+  "row_end": false,
+  "filled_pose": false
+ },
+ {
+  "id": 153,
+  "sim_grape": 133,
+  "row_end": false,
+  "filled_pose": false
+ }
+]

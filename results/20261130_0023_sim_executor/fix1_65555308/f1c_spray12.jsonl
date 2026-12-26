@@ -1,0 +1,6 @@
+{"op": "perception", "mode": "navigation", "i": 0, "ok": true, "pid": 1661114, "log": "/out/f1c_spray12/navigation_launch.log", "nodes_up_s": 2.0, "first_detection_img_s": 12.3, "wall_s": 12.4, "sim_s": 11.1}
+{"op": "goal", "grape_id": 12, "x": -2.9211, "y": 1.1966, "qz": 0.0, "qw": 1.0, "i": 1, "ok": true, "wall_s": 1.0, "sim_s": 0.9}
+{"op": "routine", "name": "NAV", "i": 2, "ok": true, "pose_after": [-2.737, 1.185, -5.2], "wall_s": 8.5, "sim_s": 7.4}
+{"op": "routine", "name": "SPRAY", "i": 3, "ok": true, "wall_s": 34.6, "sim_s": 28.6}
+{"op": "capture", "grape_id": 12, "action": "SPRAY", "i": 4, "frames_seen": 368, "ee_excursion_m": 0.597, "pose_at_photo": [-2.738, 1.185, -5.2], "ok": true, "image": "/out/f1c_spray12/12.png", "wall_s": 1.2, "sim_s": 1.0}
+{"op": "routine", "name": "BASE_HOME", "i": 5, "ok": true, "pose_after": [-0.26, 0.3, -6.4], "wall_s": 12.5, "sim_s": 11.1}

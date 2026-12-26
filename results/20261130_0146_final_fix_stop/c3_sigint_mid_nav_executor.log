@@ -1,0 +1,8 @@
+[0] {"op": "perception", "mode": "navigation", "i": 0, "ok": true, "pid": 2969982, "log": "/out/cli_c3/navigation_launch.log", "nodes_up_s": 2.0, "first_detection_img_s": 8.1, "wall_s": 8.1, "sim_s": 7.1}
+[1] {"op": "goal", "grape_id": 398, "x": -12.4848, "y": 4.3339, "qz": 0.9965, "qw": 0.0831, "i": 1, "ok": true, "wall_s": 1.0, "sim_s": 0.7}
+[INFO] [1796000238.253877, 5210.992000]: calling NAV
+srun: sending Ctrl-C to StepId=65560787.12
+stopped by signal: {'flag_set': True, 'called': ['/robot_frasky/RoutineExit', '/auto2ark/cancelGoal'], 'idle_after': True, 'ok': True, 'busy': True, 'in_routine': 'NAV', 'launch': {'stopped': 'navigation', 'stop_s': 1.7}}
+[2] {"op": "routine", "name": "NAV", "i": 2, "ok": false, "fatal": true, "stopped": true, "error": "stopped by SIGINT", "after": {"i": 1, "op": "goal", "grape_id": 398}, "stop": {"flag_set": true, "called": ["/robot_frasky/RoutineExit", "/auto2ark/cancelGoal"], "idle_after": true, "ok": true, "busy": true, "in_routine": "NAV", "launch": {"stopped": "navigation", "stop_s": 1.7}}}
+STOPPED (stopped by SIGINT): 3 step records, 0 of 1 grapes done, 0 grape(s) skipped after NAV failures, 19.5 s wall, log /out/cli_c3/execution.jsonl
+srun: error: lrdn0084: task 0: Exited with exit code 3

@@ -1,0 +1,45 @@
+{
+  "instruction": "stop",
+  "template": {
+    "missions": [
+      {
+        "intent": "stop",
+        "targets": {
+          "ids": [],
+          "rows": [],
+          "all": false,
+          "description": null
+        },
+        "return_home": false
+      }
+    ],
+    "question": null,
+    "reason": null
+  },
+  "check": {
+    "status": "ok",
+    "message": "",
+    "missions": [
+      {
+        "intent": "stop",
+        "entries": [],
+        "rows": [],
+        "all": false,
+        "return_home": false
+      }
+    ],
+    "skipped": []
+  },
+  "plan": {
+    "steps": [
+      {
+        "op": "stop",
+        "exit_routine": false
+      }
+    ],
+    "summary": "Stop."
+  },
+  "status": "ok",
+  "message": "",
+  "latency_s": 0.6729280739673413
+}

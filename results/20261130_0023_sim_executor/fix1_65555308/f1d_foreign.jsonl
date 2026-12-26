@@ -1,0 +1,1 @@
+{"op": "perception", "mode": "mapping", "i": 0, "ok": false, "error": "mapping.launch nodes already running, not started here: ['/robot_frasky/frasky_detection/crop_estimator_x_coord', '/robot_frasky/frasky_detection/crop_map_db'] (start the job without MAPPING=1 or stop that launch)", "wall_s": 0.0, "sim_s": 0.0, "fatal": true}

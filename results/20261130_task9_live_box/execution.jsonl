@@ -1,0 +1,6 @@
+{"op": "perception", "mode": "navigation", "i": 0, "ok": true, "pid": 1607324, "log": "/out/runs/20261130_010635/navigation_launch.log", "nodes_up_s": 2.0, "first_detection_img_s": 12.3, "wall_s": 12.4, "sim_s": 10.9}
+{"op": "goal", "grape_id": 12, "x": -2.9211, "y": 1.1966, "qz": 0.0, "qw": 1.0, "i": 1, "ok": true, "wall_s": 1.0, "sim_s": 0.9}
+{"op": "routine", "name": "NAV", "i": 2, "ok": true, "pose_after": [-2.866, 1.324, -7.7], "wall_s": 13.5, "sim_s": 12.0}
+{"op": "routine", "name": "APPROACH", "i": 3, "ok": true, "wall_s": 42.1, "sim_s": 32.2}
+{"op": "capture", "grape_id": 12, "action": "APPROACH", "i": 4, "frames_seen": 446, "ee_excursion_m": 0.88, "pose_at_photo": [-2.863, 1.323, -7.7], "ok": true, "image": "/out/runs/20261130_010635/12.png", "wall_s": 1.1, "sim_s": 0.8}
+{"op": "routine", "name": "BASE_HOME", "i": 5, "ok": true, "pose_after": [-0.265, 0.484, 9.2], "wall_s": 90.1, "sim_s": 80.2}

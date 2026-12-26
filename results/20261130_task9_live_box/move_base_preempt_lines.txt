@@ -1,0 +1,2 @@
+[0m[INFO] [1795997890.985744307, 4893.487000000]: Cancel service called. pending_goal_: 0, busy_: 0[cite: 2][0m
+[0m[INFO] [1795997890.985773992, 4893.487000000]: Cancellation request sent to move_base and state reset to NOT_BUSY[cite: 2].[0m

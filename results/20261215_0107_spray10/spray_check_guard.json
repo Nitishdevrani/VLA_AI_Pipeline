@@ -1,0 +1,216 @@
+[
+ {
+  "id": 358,
+  "spray_ok": false,
+  "samples": 316,
+  "sim_grape": 11,
+  "row_end": false,
+  "filled_pose": true,
+  "nav_align": {
+   "before": [
+    0.178,
+    0.01,
+    -0.9
+   ],
+   "after": [
+    0.013,
+    0.013,
+    -0.9
+   ],
+   "aligned": true,
+   "align_wall_s": 6.2
+  },
+  "spray_phase_samples": 0,
+  "nozzle_excursion_m": 0.041
+ },
+ {
+  "id": 358,
+  "spray_ok": false,
+  "samples": 281,
+  "sim_grape": 11,
+  "row_end": false,
+  "filled_pose": true,
+  "nav_align": {
+   "before": [
+    0.185,
+    0.01,
+    -1.0
+   ],
+   "after": [
+    0.013,
+    0.013,
+    -1.0
+   ],
+   "aligned": true,
+   "align_wall_s": 6.4
+  },
+  "spray_phase_samples": 0,
+  "nozzle_excursion_m": 0.043
+ },
+ {
+  "id": 358,
+  "spray_ok": false,
+  "samples": 274,
+  "sim_grape": 11,
+  "row_end": false,
+  "filled_pose": true,
+  "nav_align": {
+   "before": [
+    0.19,
+    0.012,
+    -0.7
+   ],
+   "after": [
+    0.013,
+    0.014,
+    -0.7
+   ],
+   "aligned": true,
+   "align_wall_s": 6.8
+  },
+  "spray_phase_samples": 0,
+  "nozzle_excursion_m": 0.042
+ },
+ {
+  "id": 329,
+  "spray_ok": true,
+  "samples": 281,
+  "sim_grape": 2,
+  "row_end": true,
+  "filled_pose": false,
+  "nav_align": {
+   "before": [
+    -0.181,
+    -0.046,
+    0.1
+   ],
+   "after": [
+    -0.013,
+    -0.046,
+    0.1
+   ],
+   "aligned": true,
+   "align_wall_s": 6.4
+  },
+  "spray_phase_samples": 80,
+  "nozzle_excursion_m": 0.54,
+  "t_spray": [
+   1797295018.526,
+   1797295029.949
+  ],
+  "nozzle": {
+   "along_m": -0.044,
+   "along_range_m": [
+    -0.059,
+    0.042
+   ],
+   "vert_m": -0.102,
+   "dist_m": 0.111,
+   "nearest_grape": 2,
+   "hits_target": true
+  },
+  "camera": {
+   "along_m": -0.187,
+   "along_range_m": [
+    -0.201,
+    -0.101
+   ],
+   "vert_m": -0.104,
+   "dist_m": 0.215,
+   "nearest_grape": 3,
+   "hits_target": false
+  },
+  "C_1": {
+   "along_m": 0.019,
+   "along_range_m": [
+    0.008,
+    0.102
+   ],
+   "vert_m": 0.103,
+   "dist_m": 0.105,
+   "nearest_grape": 2,
+   "hits_target": true
+  },
+  "picked_real_camera": {
+   "grape": 3,
+   "dist_m": 0.158,
+   "along_vs_target_m": -0.218
+  },
+  "picked_as_C_1": {
+   "grape": 2,
+   "dist_m": 0.052,
+   "along_vs_target_m": -0.023
+  }
+ },
+ {
+  "id": 358,
+  "spray_ok": true,
+  "samples": 301,
+  "sim_grape": 11,
+  "row_end": false,
+  "filled_pose": true,
+  "nav_align": {
+   "before": [
+    0.182,
+    0.016,
+    0.5
+   ],
+   "after": [
+    0.013,
+    0.015,
+    0.5
+   ],
+   "aligned": true,
+   "align_wall_s": 6.4
+  },
+  "spray_phase_samples": 93,
+  "nozzle_excursion_m": 0.566,
+  "t_spray": [
+   1797295075.689,
+   1797295088.953
+  ],
+  "nozzle": {
+   "along_m": -0.054,
+   "along_range_m": [
+    -0.072,
+    0.005
+   ],
+   "vert_m": -0.087,
+   "dist_m": 0.103,
+   "nearest_grape": 11,
+   "hits_target": true
+  },
+  "camera": {
+   "along_m": -0.199,
+   "along_range_m": [
+    -0.214,
+    -0.14
+   ],
+   "vert_m": -0.093,
+   "dist_m": 0.22,
+   "nearest_grape": 12,
+   "hits_target": false
+  },
+  "C_1": {
+   "along_m": 0.009,
+   "along_range_m": [
+    -0.005,
+    0.066
+   ],
+   "vert_m": 0.121,
+   "dist_m": 0.122,
+   "nearest_grape": 11,
+   "hits_target": true
+  },
+  "picked_real_camera": {
+   "grape": 12,
+   "dist_m": 0.137,
+   "along_vs_target_m": -0.255
+  },
+  "picked_as_C_1": {
+   "grape": 11,
+   "dist_m": 0.094,
+   "along_vs_target_m": -0.06
+  }
+ }
+]

@@ -1,0 +1,96 @@
+{
+ "steps": [
+  {
+   "op": "perception",
+   "mode": "navigation"
+  },
+  {
+   "op": "goal",
+   "grape_id": 286,
+   "x": -4.7933,
+   "y": 4.2104,
+   "qz": 1.0,
+   "qw": -0.0011
+  },
+  {
+   "op": "routine",
+   "name": "NAV"
+  },
+  {
+   "op": "routine",
+   "name": "SPRAY"
+  },
+  {
+   "op": "capture",
+   "grape_id": 286,
+   "action": "SPRAY"
+  },
+  {
+   "op": "goal",
+   "grape_id": 273,
+   "x": -7.7146,
+   "y": 4.1946,
+   "qz": 1.0,
+   "qw": -0.0032
+  },
+  {
+   "op": "routine",
+   "name": "NAV"
+  },
+  {
+   "op": "routine",
+   "name": "SPRAY"
+  },
+  {
+   "op": "capture",
+   "grape_id": 273,
+   "action": "SPRAY"
+  },
+  {
+   "op": "goal",
+   "grape_id": 144,
+   "x": -10.3832,
+   "y": 4.2554,
+   "qz": -0.0017,
+   "qw": 1.0
+  },
+  {
+   "op": "routine",
+   "name": "NAV"
+  },
+  {
+   "op": "routine",
+   "name": "SPRAY"
+  },
+  {
+   "op": "capture",
+   "grape_id": 144,
+   "action": "SPRAY"
+  },
+  {
+   "op": "goal",
+   "grape_id": 153,
+   "x": -12.3668,
+   "y": 4.2623,
+   "qz": -0.0019,
+   "qw": 1.0
+  },
+  {
+   "op": "routine",
+   "name": "NAV"
+  },
+  {
+   "op": "routine",
+   "name": "SPRAY"
+  },
+  {
+   "op": "capture",
+   "grape_id": 153,
+   "action": "SPRAY"
+  },
+  {
+   "op": "routine",
+   "name": "BASE_HOME"
+  }
+ ]
+}

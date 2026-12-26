@@ -1,0 +1,2 @@
+vinepilot.execute: the stop flag /vinepilot/stop is set (a Stop was pressed); not starting. Run again with --clear-stop once the robot may move (the page's Run clears it too)
+EXIT=2

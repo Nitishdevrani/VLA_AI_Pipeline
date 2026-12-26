@@ -1,0 +1,3 @@
+{"routine": "NAV", "result": "done", "saw_true": true, "wall_s": 14.0, "sim_s": 12.4}
+{"routine": "SPRAY", "result": "done", "saw_true": true, "wall_s": 41.6, "sim_s": 33.5}
+{"routine": "BASE_HOME", "result": "done", "saw_true": true, "wall_s": 109.1, "sim_s": 97.2}

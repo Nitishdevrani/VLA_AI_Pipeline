@@ -1,0 +1,3 @@
+{"op": "perception", "mode": "navigation", "i": 0, "ok": true, "pid": 1651152, "log": "/out/runs/20261130_011737_1/navigation_launch.log", "nodes_up_s": 2.0, "first_detection_img_s": 11.9, "wall_s": 11.9, "sim_s": 10.3}
+{"op": "goal", "grape_id": 12, "x": -2.9211, "y": 1.1966, "qz": 0.0, "qw": 1.0, "i": 1, "ok": true, "wall_s": 1.0, "sim_s": 0.9}
+{"op": "routine", "name": "NAV", "i": 2, "ok": false, "aborted": true, "abort_calls": [], "idle_after_abort": false, "abort_errors": {"/robot_frasky/RoutineExit": "ROSInterruptException: rospy shutdown", "/auto2ark/cancelGoal": "ROSInterruptException: rospy shutdown"}, "pose_after": [-1.431, 1.11, -38.0], "wall_s": 14.0, "sim_s": 11.8, "fatal": true}
