@@ -1,6 +1,7 @@
 # AI_Boost: Hackathon Workspace
 
 ROS / Gazebo robotics challenge. Brief: [docs/CHALLENGE.md](docs/CHALLENGE.md).
+On Leonardo (CINECA): [docs/LEONARDO_SETUP.md](docs/LEONARDO_SETUP.md) (simulator + live camera view).
 
 ## Storage rule
 
