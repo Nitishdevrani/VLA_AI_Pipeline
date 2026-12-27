@@ -5,17 +5,36 @@ INTENTS = ("map", "monitor", "spray", "go_home", "stop", "clarify", "refuse")
 _NULLABLE_STR = {"type": ["string", "null"]}
 _INT_ARRAY = {"type": "array", "items": {"type": "integer"}}
 
+_ROWS = {"type": "array", "items": {"type": "integer", "minimum": 1, "maximum": 3}}
+SIDES = ("left", "right")
+PICKS = ("first", "last", "nearest", "best")
+MAX_MISSIONS = 6
+
+_RANGE = {"type": "object", "properties": {"from": {"type": "integer"}, "to": {"type": "integer"}},
+          "required": ["from", "to"], "additionalProperties": False}
+_PICK = {"type": "object",
+         "properties": {"which": {"type": "string", "enum": list(PICKS)}, "count": {"type": "integer"}},
+         "required": ["which", "count"], "additionalProperties": False}
+
+# what the fields mean and how they combine: targets.py
 _TARGETS = {
     "type": "object",
     "properties": {
         "ids": _INT_ARRAY,
-        "rows": {"type": "array", "items": {"type": "integer", "minimum": 1, "maximum": 3}},
+        "ranges": {"type": "array", "items": _RANGE},
+        "rows": _ROWS,
         "all": {"type": "boolean"},
+        "side": {"type": ["string", "null"], "enum": list(SIDES) + [None]},
+        "exclude_ids": _INT_ARRAY,
+        "exclude_rows": _ROWS,
+        "pick": {"anyOf": [_PICK, {"type": "null"}]},
         "description": _NULLABLE_STR,
     },
-    "required": ["ids", "rows", "all", "description"],
+    "required": ["ids", "ranges", "rows", "all", "side", "exclude_ids", "exclude_rows", "pick", "description"],
     "additionalProperties": False,
 }
+# templates may leave these out (hand-written plans); the model always writes them
+_OPTIONAL_TARGETS = ("ranges", "side", "exclude_ids", "exclude_rows", "pick")
 
 _MISSION = {
     "type": "object",
@@ -31,7 +50,7 @@ _MISSION = {
 TEMPLATE_SCHEMA = {
     "type": "object",
     "properties": {
-        "missions": {"type": "array", "items": _MISSION, "minItems": 1, "maxItems": 3},
+        "missions": {"type": "array", "items": _MISSION, "minItems": 1, "maxItems": MAX_MISSIONS},
         "question": _NULLABLE_STR,
         "reason": _NULLABLE_STR,
     },
@@ -44,9 +63,9 @@ def _is_int(v):
     return isinstance(v, int) and not isinstance(v, bool)
 
 
-def _check_keys(obj, schema, path, errors):
+def _check_keys(obj, schema, path, errors, optional=()):
     for k in schema["required"]:
-        if k not in obj:
+        if k not in obj and k not in optional:
             errors.append("%s: missing key '%s'" % (path, k))
     for k in obj:
         if k not in schema["properties"]:
@@ -62,14 +81,23 @@ def _check_targets(t, path, errors):
     if not isinstance(t, dict):
         errors.append("%s: must be an object" % path)
         return
-    _check_keys(t, _TARGETS, path, errors)
-    if "ids" in t:
-        if not isinstance(t["ids"], list) or not all(_is_int(i) for i in t["ids"]):
-            errors.append("%s.ids: must be a list of integers" % path)
-    if "rows" in t:
-        rows = t["rows"]
-        if not isinstance(rows, list) or not all(_is_int(r) and 1 <= r <= 3 for r in rows):
-            errors.append("%s.rows: must be a list of integers 1-3" % path)
+    _check_keys(t, _TARGETS, path, errors, _OPTIONAL_TARGETS)
+    for k in ("ids", "exclude_ids"):
+        if k in t and (not isinstance(t[k], list) or not all(_is_int(i) for i in t[k])):
+            errors.append("%s.%s: must be a list of integers" % (path, k))
+    for k in ("rows", "exclude_rows"):
+        if k in t and (not isinstance(t[k], list) or not all(_is_int(r) and 1 <= r <= 3 for r in t[k])):
+            errors.append("%s.%s: must be a list of integers 1-3" % (path, k))
+    if "ranges" in t and (not isinstance(t["ranges"], list) or not all(
+            isinstance(r, dict) and set(r) == {"from", "to"} and _is_int(r["from"]) and _is_int(r["to"])
+            for r in t["ranges"])):
+        errors.append("%s.ranges: must be a list of {from, to}" % path)
+    if t.get("side") is not None and t["side"] not in SIDES:
+        errors.append("%s.side: must be left, right or null" % path)
+    p = t.get("pick")
+    if p is not None and not (isinstance(p, dict) and set(p) == {"which", "count"} and p["which"] in PICKS
+                              and _is_int(p["count"])):
+        errors.append("%s.pick: must be {which, count} or null" % path)
     if "all" in t and not isinstance(t["all"], bool):
         errors.append("%s.all: must be a boolean" % path)
     if "description" in t:
@@ -92,8 +120,8 @@ def validate_template(t):
         if not isinstance(missions, list):
             errors.append("missions: must be a list")
         else:
-            if not 1 <= len(missions) <= 3:
-                errors.append("missions: must have 1-3 items, got %d" % len(missions))
+            if not 1 <= len(missions) <= MAX_MISSIONS:
+                errors.append("missions: must have 1-%d items, got %d" % (MAX_MISSIONS, len(missions)))
             for i, m in enumerate(missions):
                 path = "missions[%d]" % i
                 if not isinstance(m, dict):

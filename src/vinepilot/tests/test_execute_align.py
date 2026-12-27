@@ -27,10 +27,11 @@ class AlignTest(unittest.TestCase):
     def backend(self, align_rec, nav_ok=True, align=True, pick_x=0.02):
         out = tempfile.mkdtemp()
         b = RosBackend(out, align=align)
+        b.homed = True
         b.SETTLE_S = 0.0
         b.calls = []
         b.watch = SimpleNamespace(value=False)
-        b.robot = SimpleNamespace(get=lambda: [-5.0, 4.2, 0.0])
+        b.robot = SimpleNamespace(get=lambda: [-5.0, 4.2, 0.0], pose=(-5.0, 4.2, 0.0))
         b.poses = SimpleNamespace(set=lambda *a: b.calls.append(("goal",) + a))
         b.routine_mod = SimpleNamespace(run=lambda name, *a: b.calls.append(("routine", name)) or
                                         (nav_ok if name == "NAV" else True))
@@ -40,7 +41,7 @@ class AlignTest(unittest.TestCase):
             return dict(align_rec)
         b.mission = SimpleNamespace(fine_align=fine_align)
         b.closest = self.pick(pick_x) if pick_x is not None else None
-        b.frames = SimpleNamespace(start=lambda: None)
+        b.frames = SimpleNamespace(start=lambda *a: None)
         b.stop_flag = lambda: False
         b.start = lambda: None
         b.close = lambda: None

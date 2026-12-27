@@ -1,0 +1,15 @@
+{
+ "state": "done",
+ "step": 10,
+ "of": 10,
+ "op": "routine BASE_HOME",
+ "instruction": "Spray the last two grapes of row 2, but not grape 180.",
+ "run_dir": "/out/runs/20261227_014025_3",
+ "exit_code": 0,
+ "failed_step": null,
+ "elapsed_s": null,
+ "grapes_done": 2,
+ "grapes_total": 2,
+ "stopped_by": null,
+ "wall_s": 281
+}

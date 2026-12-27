@@ -40,6 +40,7 @@ class StopTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.b = RosBackend(self.tmp.name)
+        self.b.homed = True
         self.b.IDLE_WAIT, self.b.POLL_S, self.b.SETTLE_S = 0.05, 0.01, 0.0
         self.b.watch = SimpleNamespace(value=None)
         self.flags = []
@@ -114,7 +115,7 @@ class StopTest(unittest.TestCase):
     def test_routine_timeout_abort_error_keeps_record(self):
         self.b.watch.value = True
         self.b.routine_mod = SimpleNamespace(run=lambda *a: False)  # timed out, still running
-        self.b.robot = SimpleNamespace(get=lambda: [1.0, 2.0, 3.0])
+        self.b.robot = SimpleNamespace(get=lambda: [1.0, 2.0, 3.0], pose=(1.0, 2.0, 0.05))
         fs = FakeServices(self.b, on_call={ROUTINE_EXIT: raise_(RuntimeError("boom"))})
         with contextlib.redirect_stderr(self.err):
             r = self.b.routine("NAV", 5)

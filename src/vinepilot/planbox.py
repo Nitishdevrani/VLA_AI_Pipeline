@@ -15,12 +15,16 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.error
+import urllib.request
 
 from vinepilot.execute import EXIT_STOPPED, grape_counts
 from vinepilot.planner import plan as make_plan
 from vinepilot.vineyard import load_map
+from vinepilot.vision import PICTURES
 
 MAX_TEXT = 500
+MAX_AUDIO = 4_000_000  # bytes, ~2 min of 16 kHz WAV
 RUNNABLE = ("ok", "confirm")
 
 
@@ -37,11 +41,14 @@ def step_label(s):
 
 class PlanBox:
     def __init__(self, map_path, runs_dir, src_dir, llm_url="", llm_url_file="", llm_model="qwen3.5-9b",
-                 busy=lambda: False, planner=make_plan, popen=subprocess.Popen, set_stop=lambda: None):
+                 busy=lambda: False, planner=make_plan, popen=subprocess.Popen, set_stop=lambda: None,
+                 speech_url_file="", robot_xy=lambda: None):
         self.map_path, self.runs_dir, self.src_dir = map_path, runs_dir, src_dir
         self.llm_url, self.llm_url_file, self.llm_model = llm_url, llm_url_file, llm_model
         self.busy, self.planner, self.popen = busy, planner, popen
         self.set_stop = set_stop  # sets the shared stop flag (live_view: rosparam /vinepilot/stop)
+        self.speech_url_file = speech_url_file  # address of the speech server (src/speech/asr_server.py)
+        self.robot_xy = robot_xy  # the robot's (x, y) in the map, for "the nearest grape"
         self.lock = threading.Lock()
         self.plan_seq = 0
         self.stopping = 0     # stop() calls in progress
@@ -57,6 +64,27 @@ class PlanBox:
                 return f.read().strip()
         except (OSError, TypeError):
             return ""
+
+    def speech(self, wav):
+        """POST /speech: a WAV recording -> (code, planner dict of what was said, plus "heard" and "speech_s")."""
+        if not wav or len(wav) > MAX_AUDIO:
+            return 400, {"status": "error", "message": "empty or too long recording"}
+        try:
+            with open(self.speech_url_file) as f:
+                url = f.read().strip()
+        except (OSError, TypeError):
+            return 503, {"status": "error", "message": "speech is not ready: it needs PLANNER=1 and about 2 minutes"}
+        t0 = time.time()
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url + "/transcribe", data=wav), timeout=30) as r:
+                text = json.loads(r.read().decode("utf-8"))["text"].strip()
+        except (OSError, ValueError, KeyError) as e:
+            return 502, {"status": "error", "message": "speech server failed: %s" % e}
+        heard = round(time.time() - t0, 2)
+        if not text:
+            return 200, {"status": "error", "message": "I heard nothing. Please try again.", "heard": "", "speech_s": heard}
+        code, res = self.plan(text)
+        return code, dict(res, heard=text, speech_s=heard)
 
     def plan(self, text):
         """POST /plan: (http code, body dict). The planner dict, or {"status": "error", ...}."""
@@ -79,7 +107,8 @@ class PlanBox:
             res = {"instruction": text, "plan": None, "check": None, "template": None, "status": "error",
                    "message": err, "latency_s": 0.0}
         else:
-            res = self.planner(text, entries, url, self.llm_model, robot_busy=bool(self.busy()))
+            res = self.planner(text, entries, url, self.llm_model, robot_busy=bool(self.busy()),
+                               pictures=os.path.join(os.path.dirname(self.map_path), PICTURES), robot_xy=self.robot_xy())
         with self.lock:
             self.plan_seq += 1
             res = dict(res, plan_id=self.plan_seq)

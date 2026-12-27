@@ -13,7 +13,8 @@ does) and a capture without frames (logged). Perception launches started here ar
 After every NAV to a published goal the base is fine-parked on it (mission.fine_align; --no-align skips
 it); a base still more than ALIGN_MAX_ERR off along the row fails that NAV step. Before SPRAY the
 detector's pick must be the bunch in front of the camera (AIM_MAX_X; --no-aim-guard skips the check);
-if it is not, the grape is skipped like a NAV failure.
+if it is not, the grape is skipped like a NAV failure. An arm whose controller died is repaired and the action tried
+once more; a grape that fails twice is skipped the same way if the arm is back home.
 
 Stop flag: the rosparam /vinepilot/stop (bool) is set by every stop path (the page's Stop, a stop step,
 this executor's SIGINT/SIGTERM handler). The executor checks it before starting and before each step
@@ -29,6 +30,7 @@ import argparse
 import json
 import math
 import os
+import shutil
 import signal
 import subprocess
 import sys
@@ -36,7 +38,10 @@ import time
 
 from vinepilot.checks import skip_reason
 from vinepilot.compile import grape_steps
-from vinepilot.vineyard import goal_pose, in_geofence, load_map, row_of
+from vinepilot.parking import HOME_NEAR, entrance, off_goal
+from vinepilot.vision import PICTURES
+from vinepilot.targets import EMPTY, is_empty, select, unknown_ids
+from vinepilot.vineyard import goal_pose, in_geofence, load_map
 
 ACTIONS = ("APPROACH", "SPRAY", "GRASP")
 LOG_NAME = "execution.jsonl"
@@ -62,6 +67,13 @@ AIM_MAX_X = 0.11     # m, half a grape spacing
 AIM_HOLD_S = 1.5     # the pick must stay centred this long (wall s)
 AIM_WAIT_S = 10.0    # per look
 AIM_NUDGES = (0.0, 0.04, -0.04)  # m along the goal heading, one look each
+# move_base sometimes gives up at a row end and NAV (or MAP) still reports done (results/20261216_1500_spray_coco).
+NAV_RETRIES = 2      # back off, clear the costmaps and call NAV again this often
+MAP_PASSES = 3       # drive the MAP route again after an aborted goal; the frames of all passes are combined
+CLEAR_COSTMAPS = "/move_base/clear_costmaps"
+MOVE_BASE_RESULT = "/move_base/result"
+ABORTED = 4          # actionlib GoalStatus
+MIN_REFINED = 0.8    # keep the raw map if the second mapping stage finds fewer than this share of its entries
 NEVER_RUN = ("clarify", "refuse", "error")
 
 
@@ -119,18 +131,38 @@ def stop_only(steps):
     return all(s.get("op") == "stop" for s in steps)
 
 
-def resolve(entries, rows, all_):
-    """Entries for a deferred grape mission, in file order: (entry, pose) pairs and skipped [{id, reason}]."""
-    posed, skipped = [], []
-    for e in entries:
-        if not (all_ or row_of(e) in rows):
-            continue
+def resolve(entries, target, robot_xy=None):
+    """Entries for a deferred grape mission (targets.py): (entry, pose) pairs and skipped [{id, reason}]."""
+    if is_empty(target):
+        return [], []
+    posed, skipped = [], [{"id": i, "reason": "not in the map"} for i in unknown_ids(target, entries)]
+    for e in select(target, entries, robot_xy):
         reason = skip_reason(e)  # the same filters as the plan checks
         if reason:
             skipped.append({"id": e.get("id"), "reason": reason})
         else:
             posed.append((e, goal_pose(e)))
     return posed, skipped
+
+
+def once(entries):
+    """One entry per id, the last one: the map node has written every entry twice after a store request."""
+    return list({e["id"]: e for e in entries}.values())
+
+
+def better_map(raw, refined):
+    """The second-stage map unless it lost too many grapes (then something went wrong with the frames or signs)."""
+    return refined if refined and len(refined) >= MIN_REFINED * len(raw) else raw
+
+
+def store_pictures(src, map_file):
+    """Puts the per-grape pictures beside the map they belong to; without new ones the old folder goes (its pictures
+    would show other grapes than the new map's numbers)."""
+    dst = os.path.join(os.path.dirname(map_file), PICTURES)
+    if os.path.isdir(dst):
+        shutil.rmtree(dst)
+    if src and os.path.isdir(src):
+        shutil.copytree(src, dst)
 
 
 def expand(action, posed):
@@ -213,6 +245,7 @@ class _Runner:
         self.timeout = timeout
         self.dry_run = dry_run
         self.records = []
+        self.sign_numbers = True  # grape ids of the current map = numbers on the signs
         self.failed_ids = []  # grapes skipped after a NAV failure inside a loop
         self.log_path = os.path.join(out_dir, LOG_NAME)
         self.current = None  # (i, step, parent) of the step being run, for the signal record
@@ -263,7 +296,8 @@ class _Runner:
             rec, fatal = self.step(i, s, parent)
             self.current = None
             if not rec["ok"]:
-                if s["op"] == "routine" and (s["name"] == "NAV" or rec.get("aim_failed")) and sizes[i] > 1:
+                if s["op"] == "routine" and (
+                        s["name"] == "NAV" or rec.get("aim_failed") or rec.get("arm_ready")) and sizes[i] > 1:
                     rec["note"] = "%s failed inside a %d-grape loop; going on to the next grape" % (s["name"], sizes[i])
                     gid = next((t["grape_id"] for t in reversed(steps[:i]) if t["op"] == "goal"), None)
                     self.failed_ids.append(gid)
@@ -272,6 +306,9 @@ class _Runner:
                     while i < len(steps) and sizes[i] and steps[i]["op"] != "goal":
                         i += 1
                     continue
+                if rec.get("not_home") and i + 1 < len(steps) and not self.stopped:
+                    rec["note"] = "going on with the next step from here"  # it drives from wherever the base is
+                    fatal = False
                 if fatal:
                     rec["fatal"] = True
                     if self.stopped:
@@ -324,6 +361,7 @@ class _Runner:
                 res = _norm(self.b.store_map(self.map_path))
                 if res["ok"] and res.get("map_file"):
                     self.map_path = res["map_file"]  # resolve_and_run reads the freshly stored map
+                    self.sign_numbers = res.get("refine", {}).get("used") != "raw"
             elif op == "stop":
                 res = _norm(self.b.stop(bool(s.get("exit_routine"))))
             elif op == "resolve_and_run":
@@ -342,7 +380,13 @@ class _Runner:
 
     def resolve_and_run(self, i, s):
         entries = load_map(self.map_path)
-        posed, skipped = resolve(entries, s.get("rows", []), bool(s.get("all")))
+        target = {k: v for k, v in s.items() if k in EMPTY}
+        numbered = [k for k in ("ids", "ranges", "exclude_ids", "pick") if target.get(k)]
+        if numbered and not self.sign_numbers:  # never spray a grape by a number that means something else
+            return {"ok": False, "map": self.map_path, "ids": [], "skipped": [], "failed_ids": [], "grapes_done": 0,
+                    "grapes_total": len(target.get("ids", [])),
+                    "error": "the new map's grape numbers are not the numbers on the signs; not going by number"}
+        posed, skipped = resolve(entries, target)
         ids = [e["id"] for e, _ in posed]
         if self.verbose:
             print("[%d] resolve_and_run %s rows=%s all=%s on %s (%d entries): ids %s, skipped %s"
@@ -477,6 +521,8 @@ class DryBackend:
         pass
 
 
+LANE_TO_GRAPE, BUNCH_Z = 0.88, 0.99  # m, base to row side and bunch height in the map frame (mapping/build_map.py)
+ARM_HOME_S = 120  # s for HOMING after an arm repair
 LIBCUDA = "/.singularity.d/libs/libcuda.so.1"  # preloaded so YOLO finds the GPU in the container
 STORE_SRV = "/robot_frasky/frasky_detection/store_crop_map"
 # substrings of the node names each launch must bring up before the next step runs
@@ -504,10 +550,14 @@ class RosBackend:
         self.align = align
         self.aim_guard = aim_guard
         self.closest = None  # (wall time, [x, y, z]) of the detector's latest pick, camera frame
+        self.arm = None  # frasky_mission.arm.ArmWatch in the simulator
         self.last_goal = None  # (x, y, yaw) of the last published goal, for fine parking after NAV
         self.proc = None
         self.mode = None
         self.logf = None
+        self.homed = False   # the arm looks sideways only after HOMING (a fresh simulator starts looking ahead)
+        self.diag = None     # frame logger running during MAP
+        self.aborts = 0      # move_base goals that ended ABORTED
         self.in_routine = None  # name of the routine this executor is waiting for, else None
         self.watch = None
 
@@ -527,8 +577,15 @@ class RosBackend:
         self.poses = mission.PosePublisher()
         self.frames = mission.FrameKeeper()
         self.robot = mission.RobotPose()
+        try:
+            import arm
+            self.arm = arm.ArmWatch()
+        except ImportError as e:  # no franka messages: no arm supervision
+            print("no arm supervision: %s" % e, flush=True)
         from geometry_msgs.msg import PoseStamped
         rospy.Subscriber(CLOSEST_TOPIC, PoseStamped, self._closest, queue_size=1)
+        from move_base_msgs.msg import MoveBaseActionResult
+        rospy.Subscriber(MOVE_BASE_RESULT, MoveBaseActionResult, self._nav_result, queue_size=10)
         time.sleep(2)  # let the subscriptions connect
 
     # --- stop flag and signals
@@ -568,6 +625,7 @@ class RosBackend:
             out["stop_error"] = "%s: %s" % (type(e).__name__, e)
         out["busy"], out["in_routine"] = busy, self.in_routine
         try:
+            self._stop_diag()
             info = self._stop_launch()
             if info:
                 out["launch"] = info
@@ -723,7 +781,60 @@ class RosBackend:
         except Exception:
             res["warning_detection"] = "no %s message within %.0f s" % (DETECTION_TOPIC, self.node_wait)
         res["ok"] = True
+        if mode == "mapping":
+            self._start_diag()
         return res
+
+    def _start_diag(self):
+        """Logs camera frames with their poses during MAP, for the second mapping stage."""
+        src = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        self.diag_dir = os.path.join(self.out, "diag")
+        with open(os.path.join(self.out, "diag_logger.log"), "a") as log:
+            self.diag = subprocess.Popen(
+                [sys.executable, os.path.join(src, "frasky_mission", "diag_logger.py"), "--out", self.diag_dir,
+                 "--every-n", "2"], stdout=log, stderr=subprocess.STDOUT, start_new_session=True,
+                preexec_fn=_default_sigint)
+
+    def _stop_diag(self):
+        if self.diag is None:
+            return
+        if self.diag.poll() is None:
+            self.diag.send_signal(signal.SIGINT)
+            try:
+                self.diag.wait(timeout=20)
+            except subprocess.TimeoutExpired:
+                self.diag.kill()
+        self.diag = None
+
+    def refine_map(self, db_file, raw):
+        """Second mapping stage (mapping/build_map.py) on the frames of this MAP. The mapping launch is stopped first
+        (its map node rewrites the file), then the better map replaces the database file. Returns log fields."""
+        if self.diag is None:
+            return {"used": "raw", "warning": "no frames were logged during MAP"}
+        self._stop_diag()
+        self._stop_launch()
+        src = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        import rospkg
+        raw_file, new_file = os.path.join(self.out, "raw_mapping.json"), os.path.join(self.out, "mapping.json")
+        with open(raw_file, "w") as f:
+            json.dump(raw, f)
+        env = dict(os.environ, PYTHONPATH=src + ":" + os.environ.get("PYTHONPATH", ""))
+        if os.path.exists(LIBCUDA):
+            env["LD_PRELOAD"] = LIBCUDA
+        weights = os.path.join(rospkg.RosPack().get_path("frasky_detection"), "config", "weights.pt")
+        with open(os.path.join(self.out, "build_map.log"), "a") as log:
+            code = subprocess.call([sys.executable, "-m", "mapping.build_map", "--diag", self.diag_dir, "--raw",
+                                    raw_file, "--weights", weights, "--pictures", os.path.join(self.out, "rows"),
+                                    "--out", new_file], stdout=log, stderr=subprocess.STDOUT, env=env, timeout=1800)
+        refined = load_map(new_file) if code == 0 else []
+        chosen = better_map(raw, refined)
+        with open(db_file, "w") as f:
+            json.dump(chosen, f, indent=2)
+        store_pictures(os.path.join(self.out, "rows") if chosen is refined else None, db_file)
+        out = {"n_raw": len(raw), "n_refined": len(refined), "used": "refined" if chosen is refined else "raw"}
+        if chosen is raw:
+            out["warning"] = "second mapping stage not used (exit %s, %d grapes); see build_map.log" % (code, len(refined))
+        return out
 
     # --- motion
     def goal(self, grape_id, x, y, qz, qw):
@@ -732,9 +843,114 @@ class RosBackend:
         time.sleep(1.0)
         return {"ok": True}
 
+    def grape_point(self):
+        """Map position of the grape the last goal was for: straight ahead of the camera (base -y), at bunch height."""
+        if self.last_goal is None:
+            return None
+        x, y, yaw = self.last_goal
+        return x, y - LANE_TO_GRAPE * math.cos(yaw), BUNCH_Z
+
     def _closest(self, m):
         p = m.pose.position
         self.closest = (time.time(), [p.x, p.y, p.z])
+
+    def _nav_result(self, m):
+        if m.status.status == ABORTED:
+            self.aborts += 1
+
+    def _clear_costmaps(self):
+        try:
+            self._wait_service(CLEAR_COSTMAPS)
+            self._call(CLEAR_COSTMAPS)
+            return True
+        except Exception:
+            return False
+
+    def _run(self, name, timeout):
+        """One routine call; in_routine stays set if Interrupted unwinds through here."""
+        self.in_routine = name
+        try:
+            extra = {"broken": lambda: self.arm.dead} if name in ACTIONS and self.arm is not None else {}
+            ok = self.routine_mod.run(name, self.watch, timeout, os.path.join(self.out, "routines.jsonl"), **extra)
+        except Exception:
+            self.in_routine = None
+            raise
+        self.in_routine = None
+        return ok
+
+    def _act(self, name, timeout):
+        """An arm action; if the arm's controller died on the way (NaN torques, frasky_mission/arm.py), repair the arm
+        and try once more. Returns (ok, log fields); arm_ready says whether the next grape can be tried after a failure."""
+        log = {}
+        for attempt in (1, 2):
+            ok = self._run(name, timeout)
+            if ok or self.arm is None or not self.arm.dead or self.stop_flag():
+                return ok, log
+            log["arm_faults"] = attempt
+            if self.watch.value is True:
+                self._stop_robot([ROUTINE_EXIT, CANCEL_GOAL])
+            log["arm_ready"] = bool(self.arm.repair() and not self.stop_flag() and self._run("HOMING", ARM_HOME_S))
+            if not log["arm_ready"] or self.stop_flag():
+                return False, log
+            self.frames.start(self.grape_point())
+        return False, log
+
+    def _nav(self, timeout):
+        """NAV to the published goal, again after backing off if the base ended far from it."""
+        tries = []
+        while True:
+            ok = self._run("NAV", timeout)
+            if not ok or self.last_goal is None or self.stop_flag():
+                break
+            time.sleep(1.0)
+            if not off_goal(self.robot.pose, self.last_goal) or len(tries) >= NAV_RETRIES:
+                break
+            tries.append(dict({"stuck_at": self.robot.get()},
+                              **self.mission.leave_vines(self.robot, should_stop=self.stop_flag)))
+            tries[-1]["costmaps_cleared"] = self._clear_costmaps()
+            if self.stop_flag():
+                break
+            goal = self.last_goal  # by way of the open end of the lane, then the goal itself
+            x, y, yaw = entrance(goal)
+            self.poses.set(x, y, math.sin(yaw / 2), math.cos(yaw / 2))
+            time.sleep(1.0)
+            ok = self._run("NAV", timeout)
+            tries[-1]["entrance"] = self.robot.get()
+            self.poses.set(goal[0], goal[1], math.sin(goal[2] / 2), math.cos(goal[2] / 2))
+            time.sleep(1.0)
+            if not ok or self.stop_flag():
+                break
+        return ok, tries
+
+    def _base_home(self, timeout):
+        """BASE_HOME, again after freeing the base: the routine reports done even if move_base gave up on the way.
+        Returns (routine ok, base really home, tries)."""
+        tries = []
+        while True:
+            ok = self._run("BASE_HOME", timeout)
+            time.sleep(1.0)
+            pose = self.robot.pose
+            home = pose is None or math.hypot(pose[0], pose[1]) <= HOME_NEAR
+            if not ok or home or self.stop_flag() or len(tries) >= NAV_RETRIES:
+                return ok, home, tries
+            tries.append(dict({"stuck_at": self.robot.get()},
+                              **self.mission.leave_vines(self.robot, should_stop=self.stop_flag)))
+            tries[-1]["costmaps_cleared"] = self._clear_costmaps()
+            if self.stop_flag():
+                return ok, False, tries
+
+    def _map(self, timeout):
+        """MAP, driven again while move_base aborted goals (MAP reports done even if a lane was never driven)."""
+        passes = []
+        while True:
+            before = self.aborts
+            ok = self._run("MAP", timeout)
+            passes.append(self.aborts - before)
+            if not ok or not passes[-1] or len(passes) >= MAP_PASSES or self.stop_flag():
+                return ok, passes
+            self._clear_costmaps()
+            if not self._base_home(timeout)[0] or self.stop_flag():
+                return ok, passes
 
     def _look(self, wait_s):
         """Waits up to wait_s for the detector's pick to stay within AIM_MAX_X of the camera centre for
@@ -790,28 +1006,53 @@ class RosBackend:
         return out
 
     def routine(self, name, timeout):
-        aim = None
+        res = {}
+        if name in ("NAV",) + ACTIONS and not self.homed:
+            if not self._run("HOMING", timeout):
+                res = {"ok": False, "error": "HOMING before the first grape did not finish"}
+                if self.watch.value is True:
+                    res.update(self._abort())
+                return res
+            res["homed_first"] = True
+            self.homed = True
+            if self.stop_flag():
+                return {"ok": False, "homed_first": True, "error": FLAG_STOPPED}
         if name == "SPRAY" and self.aim_guard:
-            aim = self.aim()
+            aim = res["aim"] = self.aim()
             if not aim["ok"]:
-                return {"ok": False, "aim": aim, "aim_failed": True,
-                        "error": ("no detector pick (%s) before SPRAY" % CLOSEST_TOPIC
+                res.update(ok=False, aim_failed=True,
+                           error=("no detector pick (%s) before SPRAY" % CLOSEST_TOPIC
                                   if aim["looks"][-1]["pick_x_m"] is None else
                                   "the detector kept aiming at a bunch %+.2f m from the camera centre, not the one "
-                                  "in front of it; not spraying a neighbouring grape" % aim["looks"][-1]["pick_x_m"])}
+                                  "in front of it; not spraying a neighbouring grape" % aim["looks"][-1]["pick_x_m"]))
+                return res
         if name in ACTIONS:
             time.sleep(1.0)
-            self.frames.start()
-        self.in_routine = name  # stays set if Interrupted unwinds through here (interrupt_cleanup reads it)
-        try:
-            ok = self.routine_mod.run(name, self.watch, timeout, os.path.join(self.out, "routines.jsonl"))
-        except Exception:
-            self.in_routine = None
-            raise
-        self.in_routine = None
-        res = {"ok": ok}
-        if aim is not None:
-            res["aim"] = aim
+            self.frames.start(self.grape_point())
+        if name == "NAV":
+            ok, tries = self._nav(timeout)
+            if tries:
+                res["nav_retries"] = tries
+        elif name == "MAP":
+            ok, passes = self._map(timeout)
+            res["aborted_goals_per_pass"] = passes
+        elif name == "BASE_HOME":
+            ok, home, tries = self._base_home(timeout)
+            if tries:
+                res["nav_retries"] = tries
+            if ok and not home:
+                ok, res["not_home"] = False, True
+                res["error"] = "the base did not get back to the base station"
+        elif name in ACTIONS:
+            ok, log = self._act(name, timeout)
+            res.update(log)
+            if not ok and "arm_faults" in log:
+                res["error"] = "the arm's controller failed during %s" % name
+        else:
+            ok = self._run(name, timeout)
+        if name == "HOMING" and ok:
+            self.homed = True
+        res["ok"] = ok
         if not ok and self.watch.value is True:
             res.update(self._abort())
         if name == "NAV" and ok and self.align and self.last_goal is not None:
@@ -880,6 +1121,8 @@ class RosBackend:
         after = load_map(db_file)
         res.update({"result": bool(resp.result), "n_after": len(after)})
         res["ok"] = len(after) >= len(entries)
+        if res["ok"]:
+            res["refine"] = self.refine_map(db_file, once(after))
         return res
 
     def stop(self, exit_routine):
@@ -900,6 +1143,7 @@ class RosBackend:
         # the teardown is bounded (launch stop <= 40 s, then SIGKILL): a late signal must not cut it short
         signal.signal(signal.SIGINT, signal.SIG_IGN)
         signal.signal(signal.SIGTERM, signal.SIG_IGN)
+        self._stop_diag()
         info = self._stop_launch()
         if info:
             print("stopped perception: %s" % info, flush=True)

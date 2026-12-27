@@ -70,6 +70,20 @@ def row_of(entry):
     return 3
 
 
+def drive_order(entries):
+    """Entries in the order of one continuous drive: row side by row side across the field, each side driven forward
+    (the robot faces -x on one side of a lane and +x on the other). Entries without a usable pose come last."""
+    def key(item):
+        i, e = item
+        pose, y = goal_pose(e), grape_y(e)
+        if pose is None or y is None:
+            return (1, 0.0, 0.0, i)
+        side = min(FACE_POSE, key=lambda f: abs(f - y))
+        ahead = 1.0 if pose[3] ** 2 > pose[2] ** 2 else -1.0  # heading along +x or -x
+        return (0, side, ahead * pose[0], i)
+    return [e for _, e in sorted(enumerate(entries), key=key)]
+
+
 def in_geofence(x, y):
     x_min, x_max, y_min, y_max = GEOFENCE
     return x_min <= x <= x_max and y_min <= y <= y_max

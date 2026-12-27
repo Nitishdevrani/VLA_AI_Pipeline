@@ -25,7 +25,7 @@ class SchemaTest(unittest.TestCase):
         self.assertFalse(TEMPLATE_SCHEMA["additionalProperties"])
         self.assertEqual(sorted(TEMPLATE_SCHEMA["required"]), ["missions", "question", "reason"])
         m = TEMPLATE_SCHEMA["properties"]["missions"]
-        self.assertEqual((m["minItems"], m["maxItems"]), (1, 3))
+        self.assertEqual((m["minItems"], m["maxItems"]), (1, 6))
         self.assertEqual(m["items"]["properties"]["intent"]["enum"], list(INTENTS))
         self.assertFalse(m["items"]["additionalProperties"])
         self.assertFalse(m["items"]["properties"]["targets"]["additionalProperties"])
@@ -70,7 +70,7 @@ class SchemaTest(unittest.TestCase):
         self.has(t, "question")
 
     def test_mission_count(self):
-        self.has(template([mission()] * 4), "missions")
+        self.has(template([mission()] * 7), "missions")
         self.has(template([]), "missions")
 
     def test_clarify_without_question(self):

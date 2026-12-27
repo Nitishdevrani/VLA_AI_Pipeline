@@ -15,6 +15,7 @@ class _Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         n = int(self.headers.get("Content-Length", 0))
         self.server.requests.append((self.path, json.loads(self.rfile.read(n))))
+        self.server.auth.append(self.headers.get("Authorization"))
         code, body = self.server.reply
         data = body if isinstance(body, bytes) else json.dumps(body).encode()
         self.send_response(code)
@@ -34,7 +35,7 @@ def completion(content):
 class StubCase(unittest.TestCase):
     def setUp(self):
         self.srv = HTTPServer(("127.0.0.1", 0), _Handler)
-        self.srv.requests, self.srv.reply = [], (200, completion("{}"))
+        self.srv.requests, self.srv.auth, self.srv.reply = [], [], (200, completion("{}"))
         threading.Thread(target=self.srv.serve_forever, daemon=True).start()
         self.url = "http://127.0.0.1:%d/v1" % self.srv.server_port
 
@@ -63,7 +64,7 @@ class TestPlanner(StubCase):
         self.assertEqual(path, "/v1/chat/completions")
         self.assertEqual(body["model"], "qwen3.5-9b")
         self.assertEqual(body["temperature"], 0)
-        self.assertEqual(body["max_tokens"], 512)
+        self.assertEqual(body["max_tokens"], 1024)
         self.assertEqual(body["chat_template_kwargs"], {"enable_thinking": False})
         self.assertEqual(body["response_format"],
                          {"type": "json_schema", "json_schema": {"name": "mission", "schema": TEMPLATE_SCHEMA}})
@@ -146,6 +147,42 @@ class TestChat(StubCase):
         self.assertEqual(self.srv.requests[0][0], "/v1/chat/completions")
 
 
+class TestHosted(StubCase):
+    """With an API key the request must fit OpenAI's API; without one it stays the vLLM request."""
+
+    def test_no_key_sends_vllm_request(self):
+        self.reply("{}")
+        llm.chat([], {}, self.url, "m")
+        body = self.srv.requests[0][1]
+        self.assertIsNone(self.srv.auth[0])
+        self.assertEqual(body["chat_template_kwargs"], {"enable_thinking": False})
+        self.assertEqual((body["temperature"], body["max_tokens"]), (0, 1024))
+
+    def test_key_sends_openai_request(self):
+        self.reply(json.dumps(SPRAY_12))
+        r = planner.plan("spray grape 1", MAP, self.url, "m", api_key="sk-test")
+        self.assertEqual(r["status"], "ok")
+        body = self.srv.requests[0][1]
+        self.assertEqual(self.srv.auth[0], "Bearer sk-test")
+        for k in ("chat_template_kwargs", "max_tokens", "temperature"):
+            self.assertNotIn(k, body)
+        self.assertGreater(body["max_completion_tokens"], 512)
+        self.assertTrue(body["response_format"]["json_schema"]["strict"])
+
+    def test_key_never_goes_over_plain_http(self):
+        with self.assertRaises(llm.LLMError) as c:
+            llm.chat([], {}, "http://example.invalid/v1", "m", api_key="sk-test")
+        self.assertIn("https", str(c.exception))
+        self.assertNotIn("sk-test", str(c.exception))
+
+    def test_error_reason_shown_without_key(self):
+        self.srv.reply = (400, {"error": {"message": "bad key sk-test given"}})
+        with self.assertRaises(llm.LLMError) as c:
+            llm.chat([], {}, self.url, "m", api_key="sk-test")
+        self.assertIn("bad key", str(c.exception))
+        self.assertNotIn("sk-test", str(c.exception))
+
+
 class TestEmptyReply(StubCase):
     def test_null_content_is_error(self):
         self.srv.reply = (200, {"choices": [{"message": {"content": None}, "finish_reason": "length"}]})
@@ -160,7 +197,7 @@ class TestPrompt(unittest.TestCase):
     CTX = {"n_entries": 7, "id_min": 1, "id_max": 7, "has_map": True}
 
     def test_examples_are_valid_and_cover_everything(self):
-        self.assertEqual(len(prompt.EXAMPLES), 12)
+        self.assertEqual(len(prompt.EXAMPLES), 16)
         intents = set()
         for text, tpl_, ctx in prompt.EXAMPLES:
             self.assertEqual(validate_template(tpl_), [], text)

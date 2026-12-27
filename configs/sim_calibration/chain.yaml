@@ -1,0 +1,145 @@
+# Copy of the image's autonomous_task/robots/frasky/config/chain.yaml with the two hand-to-camera calibrations changed,
+# for the SIMULATOR only. The shipped values are the real robot's; do NOT use this file on the real robot.
+#   EE_1 -> C_1 (mapping): where the simulated camera really is (frasky_realsense_optical_frame in TF, median over
+#     5 logged MAP runs, spread < 1 cm). The shipped value is 0.20 m off along the row, which puts every mapped grape
+#     about one grape along.
+#   EE_2 -> C_2 (SPRAY, APPROACH): the same, but 0.21 m higher (camera -y). The spray motion is recorded relative to
+#     this frame, and with the shipped height the nozzle passes at bunch height (1.0 m, results/20261216_1500_spray_coco);
+#     only the along-row error is removed. Before, the detector had to pick the NEIGHBOUR for the spray to hit the target.
+chains_name:
+  - SLAM_base_link
+  - base_link
+  - arm_chain
+  - arm_camera_link
+  - franka_chain
+  - franka_camera_link
+  - grape_manipulation
+  - grape_mapping
+  - robot_target_pose
+
+grippers_name:
+  - gripper
+  - spray
+
+root_id: "world"
+
+  
+STEP_CONFIG: frasky_nav
+# STEP_CONFIG: ee_wrt_arm_base_spray
+
+
+SLAM_base_link:
+  type: "robot_pose"
+  source_id: world
+  target_id: EE_3
+  topic_read_pose: "/robot_frasky/lowpass_filtered_pose" 
+  topic_busy: "/robot_frasky/busy"
+  topic_cmd_pose: "/robot_frasky/robotnik_goal" 
+
+base_link:   
+  type: "fixed_tf"
+  source_id: EE_3
+  target_id: B_1
+  pose:
+    position:
+      x: 0.1568
+      y: 0
+      z: 0.527
+    orientation:
+      x: 0
+      y: 0
+      z: 0
+      w: 1
+
+
+#ARM CHAIN
+arm_chain:
+  type: "robot_pose"
+  source_id: B_1
+  target_id: EE_1
+  topic_read_pose: "/robot_frasky/franka_ee_pose"  
+  topic_cmd_pose: "/robot_frasky/equilibrium_pose"  
+
+franka_chain:
+  type: "robot_pose"
+  source_id: world
+  target_id: EE_2
+  topic_read_pose: "/robot_frasky/franka_ee_pose"  
+  topic_cmd_pose: "/robot_frasky/equilibrium_pose"  
+
+
+#CALIBRATION
+arm_camera_link:    
+  type: "fixed_tf"
+  source_id: EE_1
+  target_id: C_1
+  pose:
+    position:
+      x: 0.00075
+      y: 0.1476
+      z: 0.14938
+    orientation:
+      x: 0.507964
+      y: 0.508751
+      z: 0.491106
+      w: 0.491897
+
+#CALIBRATION
+franka_camera_link:    
+  type: "fixed_tf"
+  source_id: EE_2
+  target_id: C_2
+  pose:
+    position:
+      x: -0.00633
+      y: 0.14727
+      z: -0.06060
+    orientation:
+      x: 0.507964
+      y: 0.508751
+      z: 0.491106
+      w: 0.491897      
+
+
+robot_target_pose:
+  type: "tracking_pose"
+  source_id: world
+  target_id: robot_pose_trg
+  topic_read_pose: "/orchestrator/robot_pose" 
+
+
+grape_manipulation:
+  type: "vision_pose"
+  source_id: C_2
+  target_id: G_2
+  topic_read_pose: "/robot_frasky/frasky_detection/closest_grape_pose"
+
+
+grape_mapping:
+  type: "vision_pose"
+  source_id: C_1
+  target_id: G_1
+  topic_read_pose: "/robot_frasky/frasky_detection/closest_grape_pose"
+
+
+gripper:
+  type: "grippers_pose"
+  msg_type: std_msgs_float
+  grippers_names: 
+    - hand
+  topic_read:  "/robot_frasky/right_hand_measurement"
+  topic_cmd: "/robot_frasky/right_hand_closure"
+
+spray:
+  type: "grippers_pose"
+  msg_type: std_msgs_float
+  grippers_names: 
+    - spray
+  topic_read:  "/robot_frasky/spray_state"
+  # topic_read:  "/robot_frasky/spray_cmd"
+  #change these two topics for testing (not using the real spray)
+  topic_cmd: "/robot_frasky/spray_cmd"
+  # topic_cmd: "/robot_frasky/spray_ciao" 
+
+  
+

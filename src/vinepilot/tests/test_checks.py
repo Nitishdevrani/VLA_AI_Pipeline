@@ -71,12 +71,45 @@ class CheckTest(unittest.TestCase):
         self.assertIsNone(r["missions"][1]["entries"])
         self.assertEqual(r["missions"][1]["rows"], [2])
 
-    def test_ids_after_map_clarify(self):
-        r = check(tpl(m("map"), m("monitor", ids=[1])), MAP)
+    def test_ids_after_map_are_resolved_on_the_new_map(self):
+        # map ids are the numbers on the signs, so a number means the same grape before and after mapping
+        r = check(tpl(m("map"), m("monitor", ids=[1, 99])), MAP)
+        self.assertEqual(r["status"], "ok")
+        self.assertIsNone(r["missions"][1]["entries"])
+        self.assertEqual(r["missions"][1]["target"]["ids"], [1, 99])
+        self.assertEqual(check(tpl(m("map"), m("spray", ids=[1])), MAP)["status"], "ok")
+        r = check(tpl(m("map"), m("spray", ids=[1, 2, 3, 4, 5, 7])), MAP)
+        self.assertEqual(r["status"], "confirm")
+
+    def test_appearance_after_map_clarify(self):
+        r = check(tpl(m("map"), m("spray", desc="ripe")), MAP)
         self.assertEqual(r["status"], "clarify")
-        self.assertEqual(r["missions"], [])
-        self.assertEqual(r["message"], "Grape numbers from before mapping may not match "
-                         "the new map. Which grapes should I use after mapping?")
+
+    def test_appearance_with_scores(self):
+        s = {0: {1: 0.9, 2: 0.2, 3: 0.7, 4: 0.1, 5: 0.0, 7: 0.0}}
+        r = check(tpl(m("monitor", desc="ripe")), MAP, s)
+        self.assertEqual((r["status"], sorted(entry_ids(r))), ("ok", [1, 3]))
+        r = check(tpl(m("spray", desc="ripe")), MAP, s)
+        self.assertEqual(r["status"], "confirm")  # always shown before spraying
+        self.assertIn('match "ripe" (grapes', r["message"])
+        r = check(tpl(m("spray", desc="blue")), MAP, {0: {1: 0.1}})
+        self.assertEqual(r["status"], "clarify")
+        self.assertIn('no grape that matches "blue"', r["message"])
+
+    def test_range_side_exclusion(self):
+        def t(**kw):
+            x = m("monitor")
+            x["targets"].update(kw)
+            return tpl(x)
+        self.assertEqual(sorted(entry_ids(check(t(ranges=[{"from": 4, "to": 2}]), MAP))), [2, 3, 4])
+        self.assertEqual(entry_ids(check(t(rows=[2], exclude_ids=[3]), MAP)), [4])
+        self.assertEqual(sorted(entry_ids(check(t(all=True, exclude_rows=[1, 3]), MAP))), [3, 4])
+        self.assertEqual(sorted(entry_ids(check(t(rows=[1], side="right"), MAP))), [1, 2])
+        self.assertEqual(check(t(rows=[1], side="left"), MAP)["status"], "clarify")
+        self.assertEqual(entry_ids(check(t(pick={"which": "last", "count": 1}, rows=[2]), MAP)), [4])
+        self.assertEqual(entry_ids(check(t(pick={"which": "nearest", "count": 1}), MAP)), [3])
+        self.assertEqual(entry_ids(check(t(pick={"which": "nearest", "count": 1}), MAP, None, (-8.0, 1.2))), [7])
+        self.assertEqual(check(t(ranges=[{"from": 50, "to": 60}]), MAP)["status"], "clarify")
 
     def test_unknown_ids_clarify_with_range(self):
         r = check(tpl(m("monitor", ids=[1, 99])), MAP)
@@ -123,14 +156,15 @@ class CheckTest(unittest.TestCase):
         r = check(tpl(m("monitor", desc="the red ones")), MAP)
         self.assertEqual(r["status"], "clarify")
         self.assertEqual(r["message"],
-                         "I can't pick grapes by appearance yet; give a grape number or a row.")
+                         "I can't pick grapes by appearance without pictures of them; "
+                         "give a grape number or a row.")
 
     def test_spray_over_limit_confirm(self):
         self.assertEqual(MAX_SPRAY_NO_CONFIRM, 5)
         r = check(tpl(m("spray", all_=True)), MAP)  # 6 usable of 8
         self.assertEqual(r["status"], "confirm")
-        self.assertEqual(r["message"], "This sprays 6 grapes. Go ahead? Skipping grape 6: no usable pose. "
-                         "Skipping grape 8: outside the vineyard boundary.")
+        self.assertEqual(r["message"], "This sprays 6 grapes. Go ahead? Skipping grape 8: outside the "
+                         "vineyard boundary. Skipping grape 6: no usable pose.")
         self.assertEqual(len(r["missions"][0]["entries"]), 6)
 
     def test_spray_at_limit_ok(self):
@@ -182,9 +216,9 @@ class CheckTest(unittest.TestCase):
         r = check(tpl(m("monitor", ids=[3, 3, 1, 3])), MAP)
         self.assertEqual(entry_ids(r), [3, 1])
 
-    def test_rows_file_order(self):
+    def test_rows_in_driving_order(self):
         r = check(tpl(m("monitor", rows=[2])), MAP)
-        self.assertEqual(entry_ids(r), [3, 4])
+        self.assertEqual(entry_ids(r), [4, 3])  # x -6 before -5: the robot faces +x on this side
         self.assertEqual(r["missions"][0]["rows"], [2])
 
     def test_ids_and_rows_union(self):

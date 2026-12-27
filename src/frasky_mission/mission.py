@@ -37,6 +37,7 @@ from sensor_msgs.msg import Image
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # src/, for vinepilot
 
 from routine import StatusWatch, run as run_routine
+from vinepilot import parking
 from vinepilot.vineyard import goal_pose, FACE_POSE  # noqa: F401
 
 POSE_TOPIC = "/orchestrator/robot_pose"
@@ -75,8 +76,39 @@ class PosePublisher:
                 self.pub.publish(self.msg)
 
 
+CAM_FRAME = "frasky_realsense_optical_frame"
+MAP_FRAME = "robot_frasky/world"
+CAM_K = (337.22, 320.5, 240.5)  # focal length and image centre of the simulated camera, px
+CUT = (0.13, 0.17)              # m, half width and height of the close-up around a grape
+
+
+def project(cam, p):
+    """(px right of the centre, px below it, distance) of map point p for a camera pose [x y z qx qy qz qw]."""
+    x, y, z, w = cam[3:]
+    d = [p[i] - cam[i] for i in range(3)]
+    R = [[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+         [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+         [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]]
+    c = [sum(R[i][k] * d[i] for i in range(3)) for k in range(3)]
+    if c[2] <= 0.05:
+        return None
+    return CAM_K[0] * c[0] / c[2], CAM_K[0] * c[1] / c[2], c[2]
+
+
+def close_up_box(seen, width=640, height=480):
+    """(x0, y0, x1, y1) of the close-up for a projected grape, or None if it does not fit into the image."""
+    if seen is None:
+        return None
+    u, v = CAM_K[1] + seen[0], CAM_K[2] + seen[1]
+    w, h = CUT[0] * CAM_K[0] / seen[2], CUT[1] * CAM_K[0] / seen[2]
+    box = int(u - w), int(v - h), int(u + w), int(v + h)
+    return box if box[0] >= 0 and box[1] >= 0 and box[2] <= width and box[3] <= height else None
+
+
 class FrameKeeper:
-    """Keeps the latest camera frame; during an action, remembers the frame at max EE excursion."""
+    """Keeps the latest camera frame; during an action, remembers the frame at max EE excursion. With a target
+    (the grape's map position), it instead cuts a close-up of that grape from the closest frame that shows all of it:
+    the camera sits ~15 cm beside the nozzle, so at full reach it looks at the neighbour."""
 
     def __init__(self):
         self.latest = None
@@ -86,6 +118,7 @@ class FrameKeeper:
         self.best_d = -1.0
         self.start_ee = None
         self.n = 0
+        self.target, self.target_best, self.target_d, self.tf = None, None, None, None
         rospy.Subscriber(CAM_TOPIC, Image, self._img, queue_size=1, buff_size=2 ** 24)
         rospy.Subscriber(EE_TOPIC, PoseStamped, self._ee, queue_size=1)
 
@@ -99,18 +132,40 @@ class FrameKeeper:
             d = math.dist(self.ee, self.start_ee)
             if d > self.best_d:
                 self.best_d, self.best = d, self.latest
+            self._see_target(m.header.stamp)
+
+    def _see_target(self, stamp):
+        if self.target is None:
+            return
+        try:
+            t = self.tf.lookup_transform(MAP_FRAME, CAM_FRAME, stamp, rospy.Duration(0.05)).transform
+        except Exception:  # this frame is not judged
+            return
+        v, q = t.translation, t.rotation
+        s = project([v.x, v.y, v.z, q.x, q.y, q.z, q.w], self.target)
+        box = close_up_box(s, self.latest.shape[1], self.latest.shape[0])
+        if box and (self.target_d is None or s[2] < self.target_d):
+            x0, y0, x1, y1 = box
+            self.target_d = s[2]
+            self.target_best = cv2.resize(self.latest[y0:y1, x0:x1], (int(480 * CUT[0] / CUT[1]), 480),
+                                          interpolation=cv2.INTER_CUBIC)
 
     def _ee(self, m):
         p = m.pose.position
         self.ee = (p.x, p.y, p.z)
 
-    def start(self):
+    def start(self, target=None):
+        if target is not None and self.tf is None:
+            import tf2_ros
+            self.tf = tf2_ros.Buffer(rospy.Duration(10))
+            self.tf_listener = tf2_ros.TransformListener(self.tf)
+        self.target, self.target_best, self.target_d = target, None, None
         self.best, self.best_d, self.start_ee, self.n = None, -1.0, None, 0
         self.recording = True
 
     def stop(self):
         self.recording = False
-        return self.best, self.best_d, self.latest, self.n
+        return self.best if self.target_best is None else self.target_best, self.best_d, self.latest, self.n
 
 
 class RobotPose:
@@ -118,11 +173,14 @@ class RobotPose:
 
     def __init__(self):
         self.pose = None
+        self.trail = []  # poses every 5 cm, oldest first
         rospy.Subscriber(SLAM_TOPIC, PoseStamped, self._cb, queue_size=1)
 
     def _cb(self, m):
         p, q = m.pose.position, m.pose.orientation
         self.pose = (p.x, p.y, 2 * math.atan2(q.z, q.w))
+        if not self.trail or math.hypot(p.x - self.trail[-1][0], p.y - self.trail[-1][1]) > 0.05:
+            self.trail = self.trail[-200:] + [self.pose]
 
     def get(self):
         if self.pose is None:
@@ -149,15 +207,51 @@ def set_nav_tolerance(xy, yaw=0.0):
     return new
 
 
-def fine_align(robot, x, y, yaw, tol=0.015, tol_yaw_deg=1.5, max_along=0.35, max_side=0.30, timeout=40.0,
-               should_stop=None):
+def back_off(robot, distance=0.4, speed=0.12, timeout=30.0, should_stop=None):
+    """Drive slowly back over the ground just driven (forward if the base came in reverse), to free a base that move_base gave up on. Returns metres moved."""
+    from geometry_msgs.msg import Twist
+    pub = rospy.Publisher("/cmd_vel", Twist, queue_size=1)
+    rate, t0, start, moved = rospy.Rate(20), time.time(), robot.pose, 0.0
+    if start is None:
+        return 0.0
+    cmd = Twist()
+    cmd.linear.x = speed * parking.way_back(start, list(robot.trail))
+    try:
+        while not rospy.is_shutdown() and moved < distance and time.time() - t0 < timeout:
+            if should_stop is not None and should_stop():
+                break
+            pub.publish(cmd)
+            rate.sleep()
+            moved = math.hypot(robot.pose[0] - start[0], robot.pose[1] - start[1])
+    finally:
+        for _ in range(5):
+            pub.publish(Twist())
+            rate.sleep()
+    return round(moved, 3)
+
+
+def leave_vines(robot, should_stop=None):
+    """Free a jammed base: back off straight, then, between the rows, a slanted move to the middle of the lane (backing
+    off alone leads straight back into the same vine). Returns log fields."""
+    back = parking.way_back(robot.pose, list(robot.trail)) if robot.pose else 1.0
+    out = {"backed_off_m": back_off(robot, should_stop=should_stop)}
+    spot = parking.lane_middle(robot.pose, back) if robot.pose else None
+    if spot and not (should_stop is not None and should_stop()):
+        out["to_middle"] = fine_align(robot, spot[0], spot[1], spot[2], tol=0.10, tol_yaw_deg=4.0, max_along=1.6,
+                                      max_side=0.8, timeout=60.0, should_stop=should_stop, fix_side=0.10)
+    return out
+
+
+def fine_align(robot, x, y, yaw, tol=0.015, tol_yaw_deg=1.5, max_along=0.35, max_side=0.30, timeout=90.0,
+               should_stop=None, fix_side=0.05):
     """After NAV: turn in place to the goal heading, then creep along it until within `tol` of the goal.
 
     The organizers' NAV (move_base, DWA, xy_goal_tolerance 0.20 m) stops 0.16-0.18 m from the goal
     along the row in every test (results/20261211_2106_spray_calib), which is most of a grape spacing
     (0.225 m). Tightening the DWA tolerance made the base spin and get stuck, so the last few cm are
     done here instead: short, straight moves along the corridor, closed-loop on the SLAM pose.
-    Returns a dict for the log; refuses to move if the base is not near the goal (max_along / max_side).
+    A sideways error above fix_side is removed first by one slanted move (parking.shift), at most twice;
+    fix_side=None leaves it. Returns a dict for the log; refuses to move if the base is not near the goal (max_along / max_side).
     should_stop: optional callable checked every cycle (e.g. the executor's stop flag); True ends the
     alignment at once. The base is always sent a zero velocity on the way out, even on an exception.
     """
@@ -186,7 +280,7 @@ def fine_align(robot, x, y, yaw, tol=0.015, tol_yaw_deg=1.5, max_along=0.35, max
         rec.update(aligned=False, why="too far from goal to align safely")
         return rec
     t0 = time.time()
-    phase = "yaw"
+    phase, turn, legs, leg_from = "yaw", 0.0, 0, None
     try:
         while not rospy.is_shutdown() and time.time() - t0 < timeout:
             if should_stop is not None and should_stop():
@@ -194,9 +288,26 @@ def fine_align(robot, x, y, yaw, tol=0.015, tol_yaw_deg=1.5, max_along=0.35, max
                 break
             along, side, dyaw = errors()
             cmd = Twist()
+            if phase == "slant":  # straight move at the slanted heading until the sideways error is gone
+                gone = math.hypot(robot.pose[0] - leg_from[0], robot.pose[1] - leg_from[1])
+                if gone >= abs(leg) or abs(side) <= 0.01:
+                    stop(); time.sleep(0.5); phase, turn = "yaw", 0.0; continue
+                cmd.linear.x = math.copysign(max(0.04, min(0.12, abs(leg) - gone)), leg)
+                pub.publish(cmd)
+                rate.sleep()
+                continue
+            dyaw = math.atan2(math.sin(dyaw - turn), math.cos(dyaw - turn))
             if phase == "yaw":
                 if abs(math.degrees(dyaw)) <= tol_yaw_deg:
-                    stop(); time.sleep(0.5); phase = "along"; continue
+                    stop(); time.sleep(0.5)
+                    if turn:
+                        phase, leg_from = "slant", robot.pose
+                    elif fix_side is not None and abs(side) > fix_side and legs < 2:
+                        turn, leg = parking.shift(along, side)
+                        legs += 1
+                    else:
+                        phase = "along"
+                    continue
                 w = max(0.06, min(0.25, 1.2 * abs(dyaw)))
                 cmd.angular.z = -math.copysign(w, dyaw)
             else:
@@ -214,7 +325,7 @@ def fine_align(robot, x, y, yaw, tol=0.015, tol_yaw_deg=1.5, max_along=0.35, max
     a1, s1, y1 = errors()
     rec.update(after=[round(a1, 3), round(s1, 3), round(math.degrees(y1), 1)],
                aligned=abs(a1) <= 2 * tol and abs(math.degrees(y1)) <= 2 * tol_yaw_deg,
-               align_wall_s=round(time.time() - t0, 1))
+               side_moves=legs, align_wall_s=round(time.time() - t0, 1))
     return rec
 
 
@@ -223,11 +334,11 @@ def composite(close, home, entry_id, action):
     h = max(close.shape[0], home.shape[0])
     pad = lambda im: cv2.copyMakeBorder(im, 0, h - im.shape[0], 0, 0, cv2.BORDER_CONSTANT)
     out = np.hstack([pad(close), np.full((h, 8, 3), 255, np.uint8), pad(home)])
-    for x, text in [(8, "%s: closest view" % action), (close.shape[1] + 16, "after %s (sign view)" % action)]:
+    for x, text in [(8, "%s: close-up" % action), (close.shape[1] + 16, "after %s (sign view)" % action)]:
         cv2.putText(out, text, (x, h - 12), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 0), 3)
         cv2.putText(out, text, (x, h - 12), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 1)
-    cv2.putText(out, "map entry %s" % entry_id, (8, 24), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 0, 0), 3)
-    cv2.putText(out, "map entry %s" % entry_id, (8, 24), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 1)
+    cv2.putText(out, "grape %s" % entry_id, (8, 24), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 0, 0), 3)
+    cv2.putText(out, "grape %s" % entry_id, (8, 24), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 1)
     return out
 
 

@@ -1,0 +1,15 @@
+{
+ "state": "done",
+ "step": 8,
+ "of": 8,
+ "op": "routine BASE_HOME",
+ "instruction": "Map the vineyard, then spray grape 12.",
+ "run_dir": "/out/runs/20261227_012457_1",
+ "exit_code": 0,
+ "failed_step": null,
+ "elapsed_s": null,
+ "grapes_done": 1,
+ "grapes_total": 1,
+ "stopped_by": null,
+ "wall_s": 607
+}

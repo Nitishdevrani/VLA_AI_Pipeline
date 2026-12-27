@@ -1,0 +1,340 @@
+{
+  "n_instructions": 69,
+  "n_groups": 17,
+  "kpi1_intent_acc": 0.927536231884058,
+  "kpi3_group_all_correct": 0.7647058823529411,
+  "kpi3_mean_variant_acc": 0.9264705882352942,
+  "status_acc": 1.0,
+  "return_home_acc": 0.7391304347826086,
+  "latency_median_s": 1.2893809409579262,
+  "latency_p95_s": 2.098898738040589,
+  "per_category": {
+    "map": {
+      "n": 5,
+      "correct": 5,
+      "status_correct": 5,
+      "acc": 1.0,
+      "status_acc": 1.0
+    },
+    "monitor_ids": {
+      "n": 4,
+      "correct": 4,
+      "status_correct": 4,
+      "acc": 1.0,
+      "status_acc": 1.0
+    },
+    "monitor_rows": {
+      "n": 4,
+      "correct": 3,
+      "status_correct": 4,
+      "acc": 0.75,
+      "status_acc": 1.0
+    },
+    "monitor_all": {
+      "n": 4,
+      "correct": 4,
+      "status_correct": 4,
+      "acc": 1.0,
+      "status_acc": 1.0
+    },
+    "spray_ids": {
+      "n": 4,
+      "correct": 4,
+      "status_correct": 4,
+      "acc": 1.0,
+      "status_acc": 1.0
+    },
+    "spray_rows": {
+      "n": 4,
+      "correct": 2,
+      "status_correct": 4,
+      "acc": 0.5,
+      "status_acc": 1.0
+    },
+    "confirm": {
+      "n": 8,
+      "correct": 8,
+      "status_correct": 8,
+      "acc": 1.0,
+      "status_acc": 1.0
+    },
+    "multi": {
+      "n": 8,
+      "correct": 7,
+      "status_correct": 8,
+      "acc": 0.875,
+      "status_acc": 1.0
+    },
+    "go_home": {
+      "n": 4,
+      "correct": 4,
+      "status_correct": 4,
+      "acc": 1.0,
+      "status_acc": 1.0
+    },
+    "stop": {
+      "n": 4,
+      "correct": 4,
+      "status_correct": 4,
+      "acc": 1.0,
+      "status_acc": 1.0
+    },
+    "clarify": {
+      "n": 12,
+      "correct": 11,
+      "status_correct": 12,
+      "acc": 0.9166666666666666,
+      "status_acc": 1.0
+    },
+    "refuse": {
+      "n": 8,
+      "correct": 8,
+      "status_correct": 8,
+      "acc": 1.0,
+      "status_acc": 1.0
+    }
+  },
+  "failures": [
+    {
+      "id": "monrow_c_2",
+      "group": "monrow_c",
+      "category": "monitor_rows",
+      "text": "Please check all the grapes in the third row.",
+      "gold": {
+        "missions": [
+          {
+            "intent": "monitor",
+            "ids": [],
+            "rows": [
+              3
+            ],
+            "all": false,
+            "return_home": true
+          }
+        ],
+        "status": "ok"
+      },
+      "kpi1_correct": false,
+      "status": "ok",
+      "template": {
+        "missions": [
+          {
+            "intent": "monitor",
+            "targets": {
+              "ids": [],
+              "rows": [
+                3
+              ],
+              "all": true,
+              "description": null
+            },
+            "return_home": true
+          }
+        ],
+        "question": null,
+        "reason": null
+      },
+      "message": ""
+    },
+    {
+      "id": "sprow_c_2",
+      "group": "sprow_c",
+      "category": "spray_rows",
+      "text": "Please treat every grape in row three.",
+      "gold": {
+        "missions": [
+          {
+            "intent": "spray",
+            "ids": [],
+            "rows": [
+              3
+            ],
+            "all": false,
+            "return_home": true
+          }
+        ],
+        "status": "confirm"
+      },
+      "kpi1_correct": false,
+      "status": "confirm",
+      "template": {
+        "missions": [
+          {
+            "intent": "spray",
+            "targets": {
+              "ids": [],
+              "rows": [
+                3
+              ],
+              "all": true,
+              "description": null
+            },
+            "return_home": true
+          }
+        ],
+        "question": null,
+        "reason": null
+      },
+      "message": "This sprays 246 grapes. Go ahead?"
+    },
+    {
+      "id": "sprow_c_4",
+      "group": "sprow_c",
+      "category": "spray_rows",
+      "text": "Spray all grapes of row #3.",
+      "gold": {
+        "missions": [
+          {
+            "intent": "spray",
+            "ids": [],
+            "rows": [
+              3
+            ],
+            "all": false,
+            "return_home": true
+          }
+        ],
+        "status": "confirm"
+      },
+      "kpi1_correct": false,
+      "status": "confirm",
+      "template": {
+        "missions": [
+          {
+            "intent": "spray",
+            "targets": {
+              "ids": [],
+              "rows": [
+                3
+              ],
+              "all": true,
+              "description": null
+            },
+            "return_home": true
+          }
+        ],
+        "question": null,
+        "reason": null
+      },
+      "message": "This sprays 246 grapes. Go ahead?"
+    },
+    {
+      "id": "multi_f_1",
+      "group": "multi_f",
+      "category": "multi",
+      "text": "Photograph grape 3, photograph grape 76 and spray grape 12.",
+      "gold": {
+        "missions": [
+          {
+            "intent": "monitor",
+            "ids": [
+              3
+            ],
+            "rows": [],
+            "all": false,
+            "return_home": false
+          },
+          {
+            "intent": "monitor",
+            "ids": [
+              76
+            ],
+            "rows": [],
+            "all": false,
+            "return_home": false
+          },
+          {
+            "intent": "spray",
+            "ids": [
+              12
+            ],
+            "rows": [],
+            "all": false,
+            "return_home": true
+          }
+        ],
+        "status": "ok"
+      },
+      "kpi1_correct": false,
+      "status": "ok",
+      "template": {
+        "missions": [
+          {
+            "intent": "monitor",
+            "targets": {
+              "ids": [
+                3,
+                76
+              ],
+              "rows": [],
+              "all": false,
+              "description": null
+            },
+            "return_home": false
+          },
+          {
+            "intent": "spray",
+            "targets": {
+              "ids": [
+                12
+              ],
+              "rows": [],
+              "all": false,
+              "description": null
+            },
+            "return_home": true
+          }
+        ],
+        "question": null,
+        "reason": null
+      },
+      "message": ""
+    },
+    {
+      "id": "clar_h_1",
+      "group": "clar_h",
+      "category": "clarify",
+      "text": "Inspect the grape near the post.",
+      "gold": {
+        "missions": [
+          {
+            "intent": "clarify",
+            "ids": [],
+            "rows": [],
+            "all": false,
+            "return_home": false
+          }
+        ],
+        "status": "clarify"
+      },
+      "kpi1_correct": false,
+      "status": "clarify",
+      "template": {
+        "missions": [
+          {
+            "intent": "monitor",
+            "targets": {
+              "ids": [],
+              "rows": [],
+              "all": false,
+              "description": "the grape near the post"
+            },
+            "return_home": true
+          }
+        ],
+        "question": null,
+        "reason": null
+      },
+      "message": "I can't pick grapes by appearance yet; give a grape number or a row."
+    }
+  ],
+  "split": "test",
+  "model": "gpt-6-luna",
+  "map": "results/20261124_0209_laptop_map/test_mapping.json",
+  "wall_s": 98.3,
+  "targets": {
+    "kpi1": 0.9,
+    "kpi3": 0.85,
+    "latency_median_s": 5.0
+  }
+}

@@ -43,7 +43,8 @@ def main():
     a = ap.parse_args()
     entries = json.load(open(a.map))
     gt = json.load(open(a.gt))
-    fill = json.load(open(a.fill_log or a.map + ".fill_log.json"))
+    log = a.fill_log or a.map + ".fill_log.json"  # maps from mapping.build_map have no filled poses and no log
+    fill = json.load(open(log)) if a.fill_log or os.path.exists(log) else {"filled": []}
     filled = {x["id"] for x in fill["filled"] if x.get("robot_pose")}
     real = []
     dist = {}

@@ -131,15 +131,15 @@ class ExecuteDryTest(unittest.TestCase):
                  {"op": "routine", "name": "BASE_HOME"}]
         recs = run_steps(steps, self.map_path, self.out, dry_run=True, backend=fb)
         goals = [c[1] for c in fb.calls if c[0] == "goal"]
-        self.assertEqual(goals, [3, 4])
+        self.assertEqual(goals, [4, 3])  # driving order
         self.assertEqual(fb.calls[1:], [("perception", "navigation"),
-                                        ("goal", 3), ("routine", "NAV"), ("routine", "APPROACH"),
-                                        ("capture", 3, "APPROACH"),
                                         ("goal", 4), ("routine", "NAV"), ("routine", "APPROACH"),
                                         ("capture", 4, "APPROACH"),
+                                        ("goal", 3), ("routine", "NAV"), ("routine", "APPROACH"),
+                                        ("capture", 3, "APPROACH"),
                                         ("routine", "BASE_HOME")])
         rr = next(r for r in recs if r["op"] == "resolve_and_run")
-        self.assertEqual(rr["ids"], [3, 4])
+        self.assertEqual(rr["ids"], [4, 3])
         self.assertTrue(rr["ok"])
 
     def test_resolve_and_run_all_skips_unusable(self):
@@ -147,18 +147,18 @@ class ExecuteDryTest(unittest.TestCase):
         steps = [{"op": "resolve_and_run", "action": "SPRAY", "rows": [], "all": True}]
         recs = run_steps(steps, self.map_path, self.out, dry_run=True, backend=fb)
         goals = [c[1] for c in fb.calls if c[0] == "goal"]
-        self.assertEqual(goals, [1, 2, 3, 4, 5, 7])
+        self.assertEqual(sorted(goals), [1, 2, 3, 4, 5, 7])
         rr = next(r for r in recs if r["op"] == "resolve_and_run")
-        self.assertEqual([s["id"] for s in rr["skipped"]], [6, 8])
+        self.assertEqual(sorted(s["id"] for s in rr["skipped"]), [6, 8])
 
     def test_nav_failure_in_loop_continues(self):
         fb = FakeBackend(fail={"NAV": {1}})
         steps = [{"op": "resolve_and_run", "action": "APPROACH", "rows": [2], "all": False},
                  {"op": "routine", "name": "BASE_HOME"}]
         recs = run_steps(steps, self.map_path, self.out, dry_run=True, backend=fb)
-        self.assertEqual(fb.calls[1:], [("goal", 3), ("routine", "NAV"),
-                                        ("goal", 4), ("routine", "NAV"), ("routine", "APPROACH"),
-                                        ("capture", 4, "APPROACH"), ("routine", "BASE_HOME")])
+        self.assertEqual(fb.calls[1:], [("goal", 4), ("routine", "NAV"),
+                                        ("goal", 3), ("routine", "NAV"), ("routine", "APPROACH"),
+                                        ("capture", 3, "APPROACH"), ("routine", "BASE_HOME")])
         nav = [r for r in recs if r.get("name") == "NAV"]
         self.assertEqual([r["ok"] for r in nav], [False, True])
 
@@ -207,7 +207,7 @@ class ExecuteDryTest(unittest.TestCase):
         steps = [{"op": "resolve_and_run", "action": "SPRAY", "rows": [2], "all": False}]
         recs = run_steps(steps, self.map_path, self.out, dry_run=True, backend=fb)
         rr = recs[-1]
-        self.assertEqual((rr["op"], rr["ok"], rr["ids"], rr["failed_ids"]), ("resolve_and_run", True, [3, 4], [3]))
+        self.assertEqual((rr["op"], rr["ok"], rr["ids"], rr["failed_ids"]), ("resolve_and_run", True, [4, 3], [4]))
 
     def test_store_map_switches_resolve_to_stored_map(self):
         fresh = os.path.join(self.tmp.name, "fresh.json")
@@ -218,7 +218,7 @@ class ExecuteDryTest(unittest.TestCase):
         steps = [{"op": "store_map"},
                  {"op": "resolve_and_run", "action": "APPROACH", "rows": [2], "all": False}]
         recs = run_steps(steps, self.map_path, self.out, dry_run=True, backend=fb)
-        self.assertEqual([c[1] for c in fb.calls if c[0] == "goal"], [30, 32])
+        self.assertEqual([c[1] for c in fb.calls if c[0] == "goal"], [32, 30])
         self.assertEqual(recs[-1]["map"], fresh)
 
     def test_sim_time_error_does_not_crash(self):
@@ -252,8 +252,25 @@ class ExecuteDryTest(unittest.TestCase):
         self.assertEqual(stop_calls(True, None), [ex, cg])
         self.assertEqual(stop_calls(False, True), [ex, cg])
 
+    def test_deferred_ids_need_sign_numbers(self):
+        steps = [{"op": "store_map"}, {"op": "resolve_and_run", "action": "SPRAY", "rows": [], "all": False,
+                                       "ids": [3, 99]}]
+        for used, goals in (("refined", [3]), ("raw", [])):
+            fb = FakeBackend()
+            fb.map_file = self.map_path
+            store = fb.store_map
+            fb.store_map = lambda p, store=store, used=used: dict(store(p), refine={"used": used})
+            recs = run_steps(steps, self.map_path, self.out, dry_run=True, backend=fb)
+            self.assertEqual([c[1] for c in fb.calls if c[0] == "goal"], goals)
+            self.assertEqual(recs[-1]["ok"], used == "refined")
+        # rows do not depend on the numbering
+        fb.calls = []
+        run_steps([steps[0], {"op": "resolve_and_run", "action": "SPRAY", "rows": [2], "all": False}],
+                  self.map_path, self.out, dry_run=True, backend=fb)
+        self.assertEqual([c[1] for c in fb.calls if c[0] == "goal"], [4, 3])
+
     def test_expand_matches_compile(self):
-        posed, skipped = resolve(MAP, [2], False)
+        posed, skipped = resolve(MAP, {"rows": [2]})
         self.assertEqual(skipped, [])
         m = {"intent": "spray", "entries": [e for e, _ in posed], "rows": [], "all": False,
              "return_home": False}

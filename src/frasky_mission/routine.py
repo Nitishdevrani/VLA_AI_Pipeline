@@ -30,7 +30,7 @@ class StatusWatch:
             self.history.append((time.time(), rospy.get_time(), msg.data))
 
 
-def run(name, watch, timeout, log):
+def run(name, watch, timeout, log, broken=None):
     call = rospy.ServiceProxy(SERVICE, SetName)
     mark = len(watch.history)
     t0_wall, t0_sim = time.time(), rospy.get_time()
@@ -39,6 +39,9 @@ def run(name, watch, timeout, log):
     seen_true = False
     result = "timeout"
     while not rospy.is_shutdown() and time.time() - t0_wall < timeout:
+        if broken is not None and broken():  # the routine can never finish: give up now
+            result = "broken"
+            break
         changes = [v for (_, _, v) in watch.history[mark:]]
         if True in changes:
             seen_true = True

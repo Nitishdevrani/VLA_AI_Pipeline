@@ -1,0 +1,107 @@
+{
+  "n_instructions": 191,
+  "n_groups": 46,
+  "kpi1_intent_acc": 1.0,
+  "kpi3_group_all_correct": 1.0,
+  "kpi3_mean_variant_acc": 1.0,
+  "status_acc": 1.0,
+  "return_home_acc": 0.9685863874345549,
+  "latency_median_s": 1.3828732980182394,
+  "latency_p95_s": 2.401922680961434,
+  "per_category": {
+    "map": {
+      "n": 14,
+      "correct": 14,
+      "status_correct": 14,
+      "acc": 1.0,
+      "status_acc": 1.0
+    },
+    "monitor_ids": {
+      "n": 17,
+      "correct": 17,
+      "status_correct": 17,
+      "acc": 1.0,
+      "status_acc": 1.0
+    },
+    "monitor_rows": {
+      "n": 13,
+      "correct": 13,
+      "status_correct": 13,
+      "acc": 1.0,
+      "status_acc": 1.0
+    },
+    "monitor_all": {
+      "n": 9,
+      "correct": 9,
+      "status_correct": 9,
+      "acc": 1.0,
+      "status_acc": 1.0
+    },
+    "spray_ids": {
+      "n": 17,
+      "correct": 17,
+      "status_correct": 17,
+      "acc": 1.0,
+      "status_acc": 1.0
+    },
+    "spray_rows": {
+      "n": 12,
+      "correct": 12,
+      "status_correct": 12,
+      "acc": 1.0,
+      "status_acc": 1.0
+    },
+    "confirm": {
+      "n": 16,
+      "correct": 16,
+      "status_correct": 16,
+      "acc": 1.0,
+      "status_acc": 1.0
+    },
+    "multi": {
+      "n": 24,
+      "correct": 24,
+      "status_correct": 24,
+      "acc": 1.0,
+      "status_acc": 1.0
+    },
+    "go_home": {
+      "n": 8,
+      "correct": 8,
+      "status_correct": 8,
+      "acc": 1.0,
+      "status_acc": 1.0
+    },
+    "stop": {
+      "n": 9,
+      "correct": 9,
+      "status_correct": 9,
+      "acc": 1.0,
+      "status_acc": 1.0
+    },
+    "clarify": {
+      "n": 32,
+      "correct": 32,
+      "status_correct": 32,
+      "acc": 1.0,
+      "status_acc": 1.0
+    },
+    "refuse": {
+      "n": 20,
+      "correct": 20,
+      "status_correct": 20,
+      "acc": 1.0,
+      "status_acc": 1.0
+    }
+  },
+  "failures": [],
+  "split": "all",
+  "model": "qwen3.5-9b",
+  "map": "results/20261124_0209_laptop_map/test_mapping.json",
+  "wall_s": 76.2,
+  "targets": {
+    "kpi1": 0.9,
+    "kpi3": 0.85,
+    "latency_median_s": 5.0
+  }
+}

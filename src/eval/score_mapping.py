@@ -8,7 +8,7 @@ Reports:
   verified   distinct real grapes the entries actually point at / 270
   plus duplicates, unmatched entries, whether entry IDs equal simulator IDs, and position error.
 
-Matching (map frame): an entry with a non-zero grape_pose is matched to the nearest grape in 3-D.
+Matching (map frame): an entry with a non-zero grape_pose is matched to the nearest grape in x and y.
 Otherwise its robot_pose is used: the robot stands ~1.1 m beside its grape, at the same x,
 so the match is the grape 0.6-1.8 m away in y with the closest x.
 
@@ -23,7 +23,7 @@ from collections import Counter
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_GT = os.path.join(HERE, "..", "..", "docs", "source", "simulator", "grapes_ground_truth.json")
 N_TOTAL = 270
-GRAPE_TOL = 0.15   # m, 3-D match radius for grape_pose (grapes are 0.225 m apart along x)
+GRAPE_TOL = 0.15   # m, match radius in x and y for grape_pose (grapes are 0.225 m apart along x)
 ROBOT_X_TOL = 0.11  # m, half the grape spacing
 ROBOT_Y_RANGE = (0.6, 1.8)
 
@@ -40,8 +40,9 @@ def is_zero(v):
 def match(entry, gt):
     g = xyz(entry.get("grape_pose"))
     if not is_zero(g):
-        best = min(gt, key=lambda t: math.dist(g, t["map"]))
-        d = math.dist(g, best["map"])
+        # x and y only: the ground-truth z is a world height, map z starts at the robot base (~0.13 m higher)
+        best = min(gt, key=lambda t: math.dist(g[:2], t["map"][:2]))
+        d = math.dist(g[:2], best["map"][:2])
         return (best["id"], d, "grape_pose") if d <= GRAPE_TOL else (None, d, "grape_pose")
     r = xyz(entry.get("robot_pose"))
     if is_zero(r):

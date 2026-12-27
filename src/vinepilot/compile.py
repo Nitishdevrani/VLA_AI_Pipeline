@@ -1,4 +1,5 @@
 """Compile checked missions into the exact sequence of robot calls (the organizers' mission recipes)."""
+from vinepilot.targets import EMPTY, describe
 from vinepilot.vineyard import goal_pose
 
 ACTION = {"monitor": "APPROACH", "spray": "SPRAY"}
@@ -8,12 +9,6 @@ VERB = {"monitor": "photograph", "spray": "spray"}
 def _join(ids):
     s = [str(i) for i in ids]
     return s[0] if len(s) == 1 else ", ".join(s[:-1]) + " and " + s[-1]
-
-
-def _rows_text(rows, all_):
-    if all_:
-        return "every mapped grape"
-    return "every grape mapped in row %s" % " and ".join(str(r) for r in rows)
 
 
 def _sentence(m, posed):
@@ -28,7 +23,7 @@ def _sentence(m, posed):
         return "Stop."
     verb = VERB[intent]
     if posed is None:
-        return "%s %s%s." % (verb.capitalize(), _rows_text(m["rows"], m["all"]), home)
+        return "%s %s%s." % (verb.capitalize(), describe(m.get("target") or dict(rows=m["rows"], all=m["all"])), home)
     ids = [e["id"] for e, _ in posed]
     if not ids:
         return "No reachable grapes to %s%s." % (verb, "; return to base" if m["return_home"] else "")
@@ -81,8 +76,10 @@ def compile_plan(missions, robot_busy=False):
             action = ACTION[intent]
             if posed is None:
                 need("navigation")
-                steps.append({"op": "resolve_and_run", "action": action,
-                              "rows": list(m["rows"]), "all": bool(m["all"])})
+                step = {"op": "resolve_and_run", "action": action, "rows": list(m["rows"]), "all": bool(m["all"])}
+                extra = {k: v for k, v in (m.get("target") or {}).items()
+                         if k not in step and k != "description" and v != EMPTY[k]}
+                steps.append(dict(step, **extra))
             elif posed:
                 need("navigation")
             for e, pose in posed or ():

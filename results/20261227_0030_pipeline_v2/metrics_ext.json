@@ -1,0 +1,72 @@
+{
+  "n_instructions": 72,
+  "n_groups": 18,
+  "kpi1_intent_acc": 1.0,
+  "kpi3_group_all_correct": 1.0,
+  "kpi3_mean_variant_acc": 1.0,
+  "status_acc": 1.0,
+  "return_home_acc": 0.9444444444444444,
+  "latency_median_s": 1.2218982625054196,
+  "latency_p95_s": 4.196317135996651,
+  "per_category": {
+    "range": {
+      "n": 8,
+      "correct": 8,
+      "status_correct": 8,
+      "acc": 1.0,
+      "status_acc": 1.0
+    },
+    "side": {
+      "n": 8,
+      "correct": 8,
+      "status_correct": 8,
+      "acc": 1.0,
+      "status_acc": 1.0
+    },
+    "exclude": {
+      "n": 8,
+      "correct": 8,
+      "status_correct": 8,
+      "acc": 1.0,
+      "status_acc": 1.0
+    },
+    "pick": {
+      "n": 16,
+      "correct": 16,
+      "status_correct": 16,
+      "acc": 1.0,
+      "status_acc": 1.0
+    },
+    "appearance": {
+      "n": 16,
+      "correct": 16,
+      "status_correct": 16,
+      "acc": 1.0,
+      "status_acc": 1.0
+    },
+    "map_then_grape": {
+      "n": 8,
+      "correct": 8,
+      "status_correct": 8,
+      "acc": 1.0,
+      "status_acc": 1.0
+    },
+    "long": {
+      "n": 8,
+      "correct": 8,
+      "status_correct": 8,
+      "acc": 1.0,
+      "status_acc": 1.0
+    }
+  },
+  "failures": [],
+  "split": "all",
+  "model": "qwen3.5-9b",
+  "map": "/leonardo_work/AIBST_AGROROBT/ndevrani/experiments/spraymap/mapping.json",
+  "wall_s": 89.0,
+  "targets": {
+    "kpi1": 0.9,
+    "kpi3": 0.85,
+    "latency_median_s": 5.0
+  }
+}

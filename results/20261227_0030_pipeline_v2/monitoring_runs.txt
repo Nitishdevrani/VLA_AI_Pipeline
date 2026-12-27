@@ -1,0 +1,9 @@
+/leonardo_work/AIBST_AGROROBT/ndevrani/experiments/live_431486/mon: goals 45, actions ok 45 of 45, photos 45, failed drives 0, recoveries 0, 38 min, 51 s per grape
+/leonardo_work/AIBST_AGROROBT/ndevrani/experiments/live_431489/mon: goals 45, actions ok 45 of 45, photos 45, failed drives 0, recoveries 0, 41 min, 55 s per grape
+/leonardo_work/AIBST_AGROROBT/ndevrani/experiments/live_431968/mon: goals 45, actions ok 45 of 45, photos 45, failed drives 0, recoveries 1, 40 min, 54 s per grape
+/leonardo_work/AIBST_AGROROBT/ndevrani/experiments/live_431495/mon: goals 18, actions ok 17 of 18, photos 17, failed drives 0, recoveries 0, 27 min, 91 s per grape
+/leonardo_work/AIBST_AGROROBT/ndevrani/experiments/live_431496/mon: goals 45, actions ok 44 of 44, photos 44, failed drives 1, recoveries 1, 46 min, 61 s per grape
+/leonardo_work/AIBST_AGROROBT/ndevrani/experiments/live_431969/mon: goals 45, actions ok 45 of 45, photos 45, failed drives 0, recoveries 1, 40 min, 53 s per grape
+/leonardo_work/AIBST_AGROROBT/ndevrani/experiments/live_432679/mon: goals 15, actions ok 14 of 14, photos 14, failed drives 1, recoveries 1, 18 min, 70 s per grape
+/leonardo_work/AIBST_AGROROBT/ndevrani/experiments/live_432680/mon: goals 9, actions ok 8 of 9, photos 8, failed drives 0, recoveries 1, 11 min, 72 s per grape
+/leonardo_work/AIBST_AGROROBT/ndevrani/experiments/live_433187/mon: goals 7, actions ok 7 of 7, photos 7, failed drives 0, recoveries 0, 11 min, 93 s per grape

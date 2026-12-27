@@ -29,19 +29,27 @@ def load_gold(path=DEFAULT_GOLD, split=None):
     return [l for l in lines if split in (None, "all", l["split"])]
 
 
-def _norm_gold(m):
-    return (m["intent"], frozenset(m["ids"]), frozenset(m["rows"]), bool(m["all"]))
+def _rest(t, has_description):
+    """The fields beyond ids / rows / all, comparable; a description only counts as given or not."""
+    p = t.get("pick")
+    return (frozenset((r["from"], r["to"]) for r in t.get("ranges") or ()), t.get("side"),
+            frozenset(t.get("exclude_ids") or ()), frozenset(t.get("exclude_rows") or ()),
+            (p["which"], p["count"]) if p else None) + ((bool(t.get("description")),) if has_description else ())
 
 
-def _norm_pred(m):
+def _norm_gold(m, full=False):
+    return (m["intent"], frozenset(m["ids"]), frozenset(m["rows"]), bool(m["all"])) + _rest(m, full)
+
+
+def _norm_pred(m, full=False):
     t = m["targets"]
-    return (m["intent"], frozenset(t["ids"]), frozenset(t["rows"]), bool(t["all"]))
+    return (m["intent"], frozenset(t["ids"]), frozenset(t["rows"]), bool(t["all"])) + _rest(t, full)
 
 
-def _missions(template):
+def _missions(template, full=False):
     try:
         ms = template["missions"]
-        return [_norm_pred(m) for m in ms], [bool(m["return_home"]) for m in ms]
+        return [_norm_pred(m, full) for m in ms], [bool(m["return_home"]) for m in ms]
     except (TypeError, KeyError):
         return None, None
 
@@ -50,14 +58,16 @@ def _correct(gold_missions, template):
     """(intent_ok, return_home_ok) for one instruction."""
     if not template:
         return False, False
-    pm, homes = _missions(template)
+    # the first set (planner_instructions.jsonl) does not record descriptions; the extended one does
+    full = any("description" in m for m in gold_missions)
+    pm, homes = _missions(template, full)
     if pm is None:
         return False, False
     gh = [bool(m["return_home"]) for m in gold_missions]
     if gold_missions[0]["intent"] in ("clarify", "refuse"):
         ok = [p[0] for p in pm] == [m["intent"] for m in gold_missions]
     else:
-        ok = pm == [_norm_gold(m) for m in gold_missions]
+        ok = pm == [_norm_gold(m, full) for m in gold_missions]
     return ok, ok and homes == gh
 
 
@@ -111,11 +121,11 @@ def score(gold_lines, predictions):
     }
 
 
-def run(gold_lines, entries, url, model, workers=4):
+def run(gold_lines, entries, url, model, workers=4, api_key=None, pictures=None):
     from vinepilot.planner import plan
 
     def one(g):
-        return g["id"], plan(g["text"], entries, url, model)
+        return g["id"], plan(g["text"], entries, url, model, api_key=api_key, pictures=pictures)
 
     with ThreadPoolExecutor(max_workers=workers) as ex:
         return dict(ex.map(one, gold_lines))
@@ -133,13 +143,22 @@ def main(argv=None):
     ap.add_argument("--pred-out", default=None,
                     help="file for the raw planner outputs (large; keep out of home). Not written if omitted")
     ap.add_argument("--tag", default="", help="suffix for the output files, e.g. dev1")
+    ap.add_argument("--pictures", default=None, help="folder with grape_<id>.jpg, to pick grapes by appearance")
+    ap.add_argument("--key-file", default=None,
+                    help="file holding an OpenAI API key (chmod 600, outside the repo); use with --url https://api.openai.com/v1")
     a = ap.parse_args(argv)
+    api_key = None
+    if a.key_file:
+        with open(os.path.expanduser(a.key_file)) as f:
+            api_key = f.read().strip()
+        if not api_key:
+            ap.error("--key-file is empty")
 
     from vinepilot.vineyard import load_map
     entries = load_map(a.map)
     gold = load_gold(a.gold, a.split)
     t0 = time.time()
-    preds = run(gold, entries, a.url, a.model, a.workers)
+    preds = run(gold, entries, a.url, a.model, a.workers, api_key, a.pictures)
     m = score(gold, preds)
     m.update({"split": a.split, "model": a.model, "map": a.map, "wall_s": round(time.time() - t0, 1),
               "targets": {"kpi1": 0.90, "kpi3": 0.85, "latency_median_s": 5.0}})

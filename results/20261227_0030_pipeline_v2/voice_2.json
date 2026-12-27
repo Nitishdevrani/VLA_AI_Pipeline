@@ -1,0 +1,15 @@
+{
+ "state": "done",
+ "step": 14,
+ "of": 14,
+ "op": "routine BASE_HOME",
+ "instruction": "Photograph the three loosest bunches on the left side of row 1.",
+ "run_dir": "/out/runs/20261227_013512_2",
+ "exit_code": 0,
+ "failed_step": null,
+ "elapsed_s": null,
+ "grapes_done": 3,
+ "grapes_total": 3,
+ "stopped_by": null,
+ "wall_s": 311
+}

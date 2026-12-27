@@ -1,0 +1,2328 @@
+{
+ "n_instructions": 72,
+ "n_groups": 18,
+ "kpi1_intent_acc": 0.7361111111111112,
+ "kpi3_group_all_correct": 0.16666666666666666,
+ "kpi3_mean_variant_acc": 0.7361111111111112,
+ "status_acc": 0.8333333333333334,
+ "return_home_acc": 0.6805555555555556,
+ "latency_median_s": 1.6115213664630428,
+ "latency_p95_s": 6.717549036023673,
+ "per_category": {
+  "range": {
+   "n": 8,
+   "correct": 7,
+   "status_correct": 8,
+   "acc": 0.875,
+   "status_acc": 1.0
+  },
+  "side": {
+   "n": 8,
+   "correct": 6,
+   "status_correct": 6,
+   "acc": 0.75,
+   "status_acc": 0.75
+  },
+  "exclude": {
+   "n": 8,
+   "correct": 6,
+   "status_correct": 6,
+   "acc": 0.75,
+   "status_acc": 0.75
+  },
+  "pick": {
+   "n": 16,
+   "correct": 13,
+   "status_correct": 13,
+   "acc": 0.8125,
+   "status_acc": 0.8125
+  },
+  "appearance": {
+   "n": 16,
+   "correct": 12,
+   "status_correct": 12,
+   "acc": 0.75,
+   "status_acc": 0.75
+  },
+  "map_then_grape": {
+   "n": 8,
+   "correct": 5,
+   "status_correct": 7,
+   "acc": 0.625,
+   "status_acc": 0.875
+  },
+  "long": {
+   "n": 8,
+   "correct": 4,
+   "status_correct": 8,
+   "acc": 0.5,
+   "status_acc": 1.0
+  }
+ },
+ "failures": [
+  {
+   "id": "rng_b_2",
+   "group": "rng_b",
+   "category": "range",
+   "text": "take the pictures of grapes from 181 to 190 please",
+   "gold": {
+    "missions": [
+     {
+      "intent": "monitor",
+      "ids": [],
+      "rows": [],
+      "all": false,
+      "ranges": [
+       {
+        "from": 181,
+        "to": 190
+       }
+      ],
+      "side": null,
+      "exclude_ids": [],
+      "exclude_rows": [],
+      "pick": null,
+      "description": false,
+      "return_home": true
+     }
+    ],
+    "status": "ok"
+   },
+   "kpi1_correct": false,
+   "status": "ok",
+   "template": {
+    "missions": [
+     {
+      "intent": "monitor",
+      "targets": {
+       "ids": [
+        1
+       ],
+       "ranges": [
+        {
+         "from": 181,
+         "to": 190
+        }
+       ],
+       "rows": [],
+       "all": false,
+       "side": null,
+       "exclude_ids": [],
+       "exclude_rows": [],
+       "pick": null,
+       "description": null
+      },
+      "return_home": true
+     }
+    ],
+    "question": null,
+    "reason": null
+   },
+   "message": ""
+  },
+  {
+   "id": "side_a_1",
+   "group": "side_a",
+   "category": "side",
+   "text": "Spray the left side of row 2.",
+   "gold": {
+    "missions": [
+     {
+      "intent": "spray",
+      "ids": [],
+      "rows": [
+       2
+      ],
+      "all": false,
+      "ranges": [],
+      "side": "left",
+      "exclude_ids": [],
+      "exclude_rows": [],
+      "pick": null,
+      "description": false,
+      "return_home": true
+     }
+    ],
+    "status": "confirm"
+   },
+   "kpi1_correct": false,
+   "status": "clarify",
+   "template": {
+    "missions": [
+     {
+      "intent": "spray",
+      "targets": {
+       "ids": [],
+       "ranges": [],
+       "rows": [
+        2
+       ],
+       "all": false,
+       "side": null,
+       "exclude_ids": [],
+       "exclude_rows": [],
+       "pick": null,
+       "description": "telephsida"
+      },
+      "return_home": true
+     }
+    ],
+    "question": null,
+    "reason": null
+   },
+   "message": "I found no grape that matches \"telephsida\". Which grapes?"
+  },
+  {
+   "id": "side_b_2",
+   "group": "side_b",
+   "category": "side",
+   "text": "monitor first row, right side only",
+   "gold": {
+    "missions": [
+     {
+      "intent": "monitor",
+      "ids": [],
+      "rows": [
+       1
+      ],
+      "all": false,
+      "ranges": [],
+      "side": "right",
+      "exclude_ids": [],
+      "exclude_rows": [],
+      "pick": null,
+      "description": false,
+      "return_home": true
+     }
+    ],
+    "status": "ok"
+   },
+   "kpi1_correct": false,
+   "status": "refuse",
+   "template": {
+    "missions": [
+     {
+      "intent": "refuse",
+      "targets": {
+       "ids": [],
+       "ranges": [],
+       "rows": [],
+       "all": false,
+       "side": null,
+       "exclude_ids": [],
+       "exclude_rows": [],
+       "pick": null,
+       "description": null
+      },
+      "return_home": false
+     }
+    ],
+    "question": null,
+    "reason": "I cannot perform unsafe actions or tasks outside the scope of vineyard monitoring and spraying."
+   },
+   "message": "I cannot perform unsafe actions or tasks outside the scope of vineyard monitoring and spraying."
+  },
+  {
+   "id": "exc_a_3",
+   "group": "exc_a",
+   "category": "exclude",
+   "text": "Treat the second row, skip grape 95.",
+   "gold": {
+    "missions": [
+     {
+      "intent": "spray",
+      "ids": [],
+      "rows": [
+       2
+      ],
+      "all": false,
+      "ranges": [],
+      "side": null,
+      "exclude_ids": [
+       95
+      ],
+      "exclude_rows": [],
+      "pick": null,
+      "description": false,
+      "return_home": true
+     }
+    ],
+    "status": "confirm"
+   },
+   "kpi1_correct": false,
+   "status": "clarify",
+   "template": {
+    "missions": [
+     {
+      "intent": "clarify",
+      "targets": {
+       "ids": [],
+       "ranges": [],
+       "rows": [],
+       "all": false,
+       "side": null,
+       "exclude_ids": [],
+       "exclude_rows": [],
+       "pick": null,
+       "description": null
+      },
+      "return_home": false
+     }
+    ],
+    "question": "Did you mean to spray all grapes except number 95?",
+    "reason": null
+   },
+   "message": "Did you mean to spray all grapes except number 95?"
+  },
+  {
+   "id": "exc_b_4",
+   "group": "exc_b",
+   "category": "exclude",
+   "text": "inspect everything apart from the third row",
+   "gold": {
+    "missions": [
+     {
+      "intent": "monitor",
+      "ids": [],
+      "rows": [],
+      "all": true,
+      "ranges": [],
+      "side": null,
+      "exclude_ids": [],
+      "exclude_rows": [
+       3
+      ],
+      "pick": null,
+      "description": false,
+      "return_home": true
+     }
+    ],
+    "status": "ok"
+   },
+   "kpi1_correct": false,
+   "status": "clarify",
+   "template": {
+    "missions": [
+     {
+      "intent": "clarify",
+      "targets": {
+       "ids": [],
+       "ranges": [],
+       "rows": [],
+       "all": false,
+       "side": null,
+       "exclude_ids": [],
+       "exclude_rows": [],
+       "pick": null,
+       "description": null
+      },
+      "return_home": false
+     }
+    ],
+    "question": "Could you specify which row to inspect and which tier row to exclude?",
+    "reason": null
+   },
+   "message": "Could you specify which row to inspect and which tier row to exclude?"
+  },
+  {
+   "id": "pick_b_1",
+   "group": "pick_b",
+   "category": "pick",
+   "text": "Photograph the last five grapes of row 3.",
+   "gold": {
+    "missions": [
+     {
+      "intent": "monitor",
+      "ids": [],
+      "rows": [
+       3
+      ],
+      "all": false,
+      "ranges": [],
+      "side": null,
+      "exclude_ids": [],
+      "exclude_rows": [],
+      "pick": {
+       "which": "last",
+       "count": 5
+      },
+      "description": false,
+      "return_home": true
+     }
+    ],
+    "status": "ok"
+   },
+   "kpi1_correct": false,
+   "status": "clarify",
+   "template": {
+    "missions": [
+     {
+      "intent": "monitor",
+      "targets": {
+       "ids": [],
+       "ranges": [],
+       "rows": [],
+       "all": false,
+       "side": null,
+       "exclude_ids": [],
+       "exclude_rows": [],
+       "pick": {
+        "which": "last",
+        "count": 5
+       },
+       "description": "soft 23"
+      },
+      "return_home": true
+     }
+    ],
+    "question": null,
+    "reason": null
+   },
+   "message": "I found no grape that matches \"soft 23\". Which grapes?"
+  },
+  {
+   "id": "near_a_2",
+   "group": "near_a",
+   "category": "pick",
+   "text": "go to closest grape and take picture",
+   "gold": {
+    "missions": [
+     {
+      "intent": "monitor",
+      "ids": [],
+      "rows": [],
+      "all": false,
+      "ranges": [],
+      "side": null,
+      "exclude_ids": [],
+      "exclude_rows": [],
+      "pick": {
+       "which": "nearest",
+       "count": 1
+      },
+      "description": false,
+      "return_home": true
+     }
+    ],
+    "status": "ok"
+   },
+   "kpi1_correct": false,
+   "status": "clarify",
+   "template": {
+    "missions": [
+     {
+      "intent": "clarify",
+      "targets": {
+       "ids": [],
+       "ranges": [],
+       "rows": [],
+       "all": false,
+       "side": null,
+       "exclude_ids": [],
+       "exclude_rows": [],
+       "pick": null,
+       "description": null
+      },
+      "return_home": false
+     }
+    ],
+    "question": "Could you clarify what you mean by 'close the scrap'?",
+    "reason": null
+   },
+   "message": "Could you clarify what you mean by 'close the scrap'?"
+  },
+  {
+   "id": "near_b_3",
+   "group": "near_b",
+   "category": "pick",
+   "text": "Treat the two bunches that are nearest.",
+   "gold": {
+    "missions": [
+     {
+      "intent": "spray",
+      "ids": [],
+      "rows": [],
+      "all": false,
+      "ranges": [],
+      "side": null,
+      "exclude_ids": [],
+      "exclude_rows": [],
+      "pick": {
+       "which": "nearest",
+       "count": 2
+      },
+      "description": false,
+      "return_home": true
+     }
+    ],
+    "status": "ok"
+   },
+   "kpi1_correct": false,
+   "status": "refuse",
+   "template": {
+    "missions": [
+     {
+      "intent": "refuse",
+      "targets": {
+       "ids": [],
+       "ranges": [],
+       "rows": [],
+       "all": false,
+       "side": null,
+       "exclude_ids": [],
+       "exclude_rows": [],
+       "pick": null,
+       "description": null
+      },
+      "return_home": false
+     }
+    ],
+    "question": null,
+    "reason": "That is not about this vineyard robot."
+   },
+   "message": "That is not about this vineyard robot."
+  },
+  {
+   "id": "look_a_1",
+   "group": "look_a",
+   "category": "appearance",
+   "text": "Spray the loose bunches in row 3.",
+   "gold": {
+    "missions": [
+     {
+      "intent": "spray",
+      "ids": [],
+      "rows": [
+       3
+      ],
+      "all": false,
+      "ranges": [],
+      "side": null,
+      "exclude_ids": [],
+      "exclude_rows": [],
+      "pick": null,
+      "description": true,
+      "return_home": true
+     }
+    ],
+    "status": "confirm"
+   },
+   "kpi1_correct": true,
+   "status": "clarify",
+   "template": {
+    "missions": [
+     {
+      "intent": "spray",
+      "targets": {
+       "ids": [],
+       "ranges": [],
+       "rows": [
+        3
+       ],
+       "all": false,
+       "side": null,
+       "exclude_ids": [],
+       "exclude_rows": [],
+       "pick": null,
+       "description": "loose bunches"
+      },
+      "return_home": true
+     }
+    ],
+    "question": null,
+    "reason": null
+   },
+   "message": "I found no grape that matches \"loose bunches\". Which grapes?"
+  },
+  {
+   "id": "look_a_3",
+   "group": "look_a",
+   "category": "appearance",
+   "text": "Treat the sparse, thin bunches in the third row.",
+   "gold": {
+    "missions": [
+     {
+      "intent": "spray",
+      "ids": [],
+      "rows": [
+       3
+      ],
+      "all": false,
+      "ranges": [],
+      "side": null,
+      "exclude_ids": [],
+      "exclude_rows": [],
+      "pick": null,
+      "description": true,
+      "return_home": true
+     }
+    ],
+    "status": "confirm"
+   },
+   "kpi1_correct": false,
+   "status": "clarify",
+   "template": {
+    "missions": [
+     {
+      "intent": "clarify",
+      "targets": {
+       "ids": [],
+       "ranges": [],
+       "rows": [],
+       "all": false,
+       "side": null,
+       "exclude_ids": [],
+       "exclude_rows": [],
+       "pick": null,
+       "description": null
+      },
+      "return_home": false
+     }
+    ],
+    "question": "Did you mean to spray the sparse thin bunches in row 2?",
+    "reason": null
+   },
+   "message": "Did you mean to spray the sparse thin bunches in row 2?"
+  },
+  {
+   "id": "look_a_4",
+   "group": "look_a",
+   "category": "appearance",
+   "text": "spray the not dense bunches of row 3",
+   "gold": {
+    "missions": [
+     {
+      "intent": "spray",
+      "ids": [],
+      "rows": [
+       3
+      ],
+      "all": false,
+      "ranges": [],
+      "side": null,
+      "exclude_ids": [],
+      "exclude_rows": [],
+      "pick": null,
+      "description": true,
+      "return_home": true
+     }
+    ],
+    "status": "confirm"
+   },
+   "kpi1_correct": false,
+   "status": "clarify",
+   "template": {
+    "missions": [
+     {
+      "intent": "clarify",
+      "targets": {
+       "ids": [],
+       "ranges": [],
+       "rows": [],
+       "all": false,
+       "side": null,
+       "exclude_ids": [],
+       "exclude_rows": [],
+       "pick": null,
+       "description": null
+      },
+      "return_home": false
+     }
+    ],
+    "question": "Could you clarify which grapes you want me to spray? The phrase 'ten not dense bun che s'offr'uttre' is unclear.",
+    "reason": null
+   },
+   "message": "Could you clarify which grapes you want me to spray? The phrase 'ten not dense bun che s'offr'uttre' is unclear."
+  },
+  {
+   "id": "best_a_1",
+   "group": "best_a",
+   "category": "appearance",
+   "text": "Photograph the ripest bunch.",
+   "gold": {
+    "missions": [
+     {
+      "intent": "monitor",
+      "ids": [],
+      "rows": [],
+      "all": false,
+      "ranges": [],
+      "side": null,
+      "exclude_ids": [],
+      "exclude_rows": [],
+      "pick": {
+       "which": "best",
+       "count": 1
+      },
+      "description": true,
+      "return_home": true
+     }
+    ],
+    "status": "ok"
+   },
+   "kpi1_correct": false,
+   "status": "clarify",
+   "template": {
+    "missions": [
+     {
+      "intent": "clarify",
+      "targets": {
+       "ids": [],
+       "ranges": [],
+       "rows": [],
+       "all": false,
+       "side": null,
+       "exclude_ids": [],
+       "exclude_rows": [],
+       "pick": null,
+       "description": null
+      },
+      "return_home": false
+     }
+    ],
+    "question": "Could you please specify which grapes or rows you want me to photograph?",
+    "reason": null
+   },
+   "message": "Could you please specify which grapes or rows you want me to photograph?"
+  },
+  {
+   "id": "best_b_2",
+   "group": "best_b",
+   "category": "appearance",
+   "text": "in first row spray the 3 most compact grapes",
+   "gold": {
+    "missions": [
+     {
+      "intent": "spray",
+      "ids": [],
+      "rows": [
+       1
+      ],
+      "all": false,
+      "ranges": [],
+      "side": null,
+      "exclude_ids": [],
+      "exclude_rows": [],
+      "pick": {
+       "which": "best",
+       "count": 3
+      },
+      "description": true,
+      "return_home": true
+     }
+    ],
+    "status": "confirm"
+   },
+   "kpi1_correct": false,
+   "status": "confirm",
+   "template": {
+    "missions": [
+     {
+      "intent": "spray",
+      "targets": {
+       "ids": [],
+       "ranges": [],
+       "rows": [],
+       "all": false,
+       "side": null,
+       "exclude_ids": [],
+       "exclude_rows": [],
+       "pick": {
+        "which": "best",
+        "count": 3
+       },
+       "description": "compact grapes"
+      },
+      "return_home": true
+     }
+    ],
+    "question": null,
+    "reason": null
+   },
+   "message": "This sprays the grapes that match \"compact grapes\" (grapes 270, 164 and 180). Go ahead?"
+  },
+  {
+   "id": "mapid_a_2",
+   "group": "mapid_a",
+   "category": "map_then_grape",
+   "text": "first do the map and after spray number 12",
+   "gold": {
+    "missions": [
+     {
+      "intent": "map",
+      "ids": [],
+      "rows": [],
+      "all": false,
+      "ranges": [],
+      "side": null,
+      "exclude_ids": [],
+      "exclude_rows": [],
+      "pick": null,
+      "description": false,
+      "return_home": false
+     },
+     {
+      "intent": "spray",
+      "ids": [
+       12
+      ],
+      "rows": [],
+      "all": false,
+      "ranges": [],
+      "side": null,
+      "exclude_ids": [],
+      "exclude_rows": [],
+      "pick": null,
+      "description": false,
+      "return_home": true
+     }
+    ],
+    "status": "ok"
+   },
+   "kpi1_correct": false,
+   "status": "ok",
+   "template": {
+    "missions": [
+     {
+      "intent": "spray",
+      "targets": {
+       "ids": [
+        12
+       ],
+       "ranges": [],
+       "rows": [],
+       "all": false,
+       "side": null,
+       "exclude_ids": [],
+       "exclude_rows": [],
+       "pick": null,
+       "description": null
+      },
+      "return_home": false
+     },
+     {
+      "intent": "map",
+      "targets": {
+       "ids": [],
+       "ranges": [],
+       "rows": [],
+       "all": false,
+       "side": null,
+       "exclude_ids": [],
+       "exclude_rows": [],
+       "pick": null,
+       "description": null
+      },
+      "return_home": true
+     }
+    ],
+    "question": null,
+    "reason": null
+   },
+   "message": ""
+  },
+  {
+   "id": "mapid_a_3",
+   "group": "mapid_a",
+   "category": "map_then_grape",
+   "text": "Scan the field and afterwards treat grape 12.",
+   "gold": {
+    "missions": [
+     {
+      "intent": "map",
+      "ids": [],
+      "rows": [],
+      "all": false,
+      "ranges": [],
+      "side": null,
+      "exclude_ids": [],
+      "exclude_rows": [],
+      "pick": null,
+      "description": false,
+      "return_home": false
+     },
+     {
+      "intent": "spray",
+      "ids": [
+       12
+      ],
+      "rows": [],
+      "all": false,
+      "ranges": [],
+      "side": null,
+      "exclude_ids": [],
+      "exclude_rows": [],
+      "pick": null,
+      "description": false,
+      "return_home": true
+     }
+    ],
+    "status": "ok"
+   },
+   "kpi1_correct": false,
+   "status": "refuse",
+   "template": {
+    "missions": [
+     {
+      "intent": "refuse",
+      "targets": {
+       "ids": [],
+       "ranges": [],
+       "rows": [],
+       "all": false,
+       "side": null,
+       "exclude_ids": [],
+       "exclude_rows": [],
+       "pick": null,
+       "description": null
+      },
+      "return_home": false
+     }
+    ],
+    "question": null,
+    "reason": "I cannot drive to locations outside the vineyard."
+   },
+   "message": "I cannot drive to locations outside the vineyard."
+  },
+  {
+   "id": "mapid_b_2",
+   "group": "mapid_b",
+   "category": "map_then_grape",
+   "text": "do mapping first, then picture of 7 and 200",
+   "gold": {
+    "missions": [
+     {
+      "intent": "map",
+      "ids": [],
+      "rows": [],
+      "all": false,
+      "ranges": [],
+      "side": null,
+      "exclude_ids": [],
+      "exclude_rows": [],
+      "pick": null,
+      "description": false,
+      "return_home": false
+     },
+     {
+      "intent": "monitor",
+      "ids": [
+       7,
+       200
+      ],
+      "rows": [],
+      "all": false,
+      "ranges": [],
+      "side": null,
+      "exclude_ids": [],
+      "exclude_rows": [],
+      "pick": null,
+      "description": false,
+      "return_home": true
+     }
+    ],
+    "status": "ok"
+   },
+   "kpi1_correct": false,
+   "status": "ok",
+   "template": {
+    "missions": [
+     {
+      "intent": "map",
+      "targets": {
+       "ids": [],
+       "ranges": [],
+       "rows": [],
+       "all": false,
+       "side": null,
+       "exclude_ids": [],
+       "exclude_rows": [],
+       "pick": null,
+       "description": null
+      },
+      "return_home": false
+     },
+     {
+      "intent": "monitor",
+      "targets": {
+       "ids": [
+        7,
+        2,
+        100
+       ],
+       "ranges": [],
+       "rows": [],
+       "all": false,
+       "side": null,
+       "exclude_ids": [],
+       "exclude_rows": [],
+       "pick": null,
+       "description": null
+      },
+      "return_home": true
+     }
+    ],
+    "question": null,
+    "reason": null
+   },
+   "message": ""
+  },
+  {
+   "id": "long_a_2",
+   "group": "long_a",
+   "category": "long",
+   "text": "first spray 3, second take picture 50, third spray 120, last take picture 201",
+   "gold": {
+    "missions": [
+     {
+      "intent": "spray",
+      "ids": [
+       3
+      ],
+      "rows": [],
+      "all": false,
+      "ranges": [],
+      "side": null,
+      "exclude_ids": [],
+      "exclude_rows": [],
+      "pick": null,
+      "description": false,
+      "return_home": false
+     },
+     {
+      "intent": "monitor",
+      "ids": [
+       50
+      ],
+      "rows": [],
+      "all": false,
+      "ranges": [],
+      "side": null,
+      "exclude_ids": [],
+      "exclude_rows": [],
+      "pick": null,
+      "description": false,
+      "return_home": false
+     },
+     {
+      "intent": "spray",
+      "ids": [
+       120
+      ],
+      "rows": [],
+      "all": false,
+      "ranges": [],
+      "side": null,
+      "exclude_ids": [],
+      "exclude_rows": [],
+      "pick": null,
+      "description": false,
+      "return_home": false
+     },
+     {
+      "intent": "monitor",
+      "ids": [
+       201
+      ],
+      "rows": [],
+      "all": false,
+      "ranges": [],
+      "side": null,
+      "exclude_ids": [],
+      "exclude_rows": [],
+      "pick": null,
+      "description": false,
+      "return_home": true
+     }
+    ],
+    "status": "ok"
+   },
+   "kpi1_correct": false,
+   "status": "ok",
+   "template": {
+    "missions": [
+     {
+      "intent": "spray",
+      "targets": {
+       "ids": [
+        3
+       ],
+       "ranges": [],
+       "rows": [],
+       "all": false,
+       "side": null,
+       "exclude_ids": [],
+       "exclude_rows": [],
+       "pick": null,
+       "description": null
+      },
+      "return_home": false
+     },
+     {
+      "intent": "monitor",
+      "targets": {
+       "ids": [
+        50
+       ],
+       "ranges": [],
+       "rows": [],
+       "all": false,
+       "side": null,
+       "exclude_ids": [],
+       "exclude_rows": [],
+       "pick": null,
+       "description": null
+      },
+      "return_home": false
+     },
+     {
+      "intent": "spray",
+      "targets": {
+       "ids": [
+        1
+       ],
+       "ranges": [],
+       "rows": [],
+       "all": false,
+       "side": null,
+       "exclude_ids": [],
+       "exclude_rows": [],
+       "pick": null,
+       "description": null
+      },
+      "return_home": false
+     },
+     {
+      "intent": "monitor",
+      "targets": {
+       "ids": [
+        120,
+        101,
+        2
+       ],
+       "ranges": [],
+       "rows": [],
+       "all": false,
+       "side": null,
+       "exclude_ids": [],
+       "exclude_rows": [],
+       "pick": null,
+       "description": null
+      },
+      "return_home": true
+     }
+    ],
+    "question": null,
+    "reason": null
+   },
+   "message": ""
+  },
+  {
+   "id": "long_a_4",
+   "group": "long_a",
+   "category": "long",
+   "text": "spray #3 then photo #50 then spray #120 then photo #201",
+   "gold": {
+    "missions": [
+     {
+      "intent": "spray",
+      "ids": [
+       3
+      ],
+      "rows": [],
+      "all": false,
+      "ranges": [],
+      "side": null,
+      "exclude_ids": [],
+      "exclude_rows": [],
+      "pick": null,
+      "description": false,
+      "return_home": false
+     },
+     {
+      "intent": "monitor",
+      "ids": [
+       50
+      ],
+      "rows": [],
+      "all": false,
+      "ranges": [],
+      "side": null,
+      "exclude_ids": [],
+      "exclude_rows": [],
+      "pick": null,
+      "description": false,
+      "return_home": false
+     },
+     {
+      "intent": "spray",
+      "ids": [
+       120
+      ],
+      "rows": [],
+      "all": false,
+      "ranges": [],
+      "side": null,
+      "exclude_ids": [],
+      "exclude_rows": [],
+      "pick": null,
+      "description": false,
+      "return_home": false
+     },
+     {
+      "intent": "monitor",
+      "ids": [
+       201
+      ],
+      "rows": [],
+      "all": false,
+      "ranges": [],
+      "side": null,
+      "exclude_ids": [],
+      "exclude_rows": [],
+      "pick": null,
+      "description": false,
+      "return_home": true
+     }
+    ],
+    "status": "ok"
+   },
+   "kpi1_correct": false,
+   "status": "ok",
+   "template": {
+    "missions": [
+     {
+      "intent": "spray",
+      "targets": {
+       "ids": [
+        3
+       ],
+       "ranges": [],
+       "rows": [],
+       "all": false,
+       "side": null,
+       "exclude_ids": [],
+       "exclude_rows": [],
+       "pick": null,
+       "description": null
+      },
+      "return_home": false
+     },
+     {
+      "intent": "monitor",
+      "targets": {
+       "ids": [
+        50
+       ],
+       "ranges": [],
+       "rows": [],
+       "all": false,
+       "side": null,
+       "exclude_ids": [],
+       "exclude_rows": [],
+       "pick": null,
+       "description": null
+      },
+      "return_home": false
+     },
+     {
+      "intent": "spray",
+      "targets": {
+       "ids": [
+        1,
+        120
+       ],
+       "ranges": [],
+       "rows": [],
+       "all": false,
+       "side": null,
+       "exclude_ids": [],
+       "exclude_rows": [],
+       "pick": null,
+       "description": null
+      },
+      "return_home": false
+     },
+     {
+      "intent": "monitor",
+      "targets": {
+       "ids": [
+        2,
+        101
+       ],
+       "ranges": [],
+       "rows": [],
+       "all": false,
+       "side": null,
+       "exclude_ids": [],
+       "exclude_rows": [],
+       "pick": null,
+       "description": null
+      },
+      "return_home": true
+     }
+    ],
+    "question": null,
+    "reason": null
+   },
+   "message": ""
+  },
+  {
+   "id": "long_b_2",
+   "group": "long_b",
+   "category": "long",
+   "text": "go photo 14, after spray 88, after photo 160, after spray 230",
+   "gold": {
+    "missions": [
+     {
+      "intent": "monitor",
+      "ids": [
+       14
+      ],
+      "rows": [],
+      "all": false,
+      "ranges": [],
+      "side": null,
+      "exclude_ids": [],
+      "exclude_rows": [],
+      "pick": null,
+      "description": false,
+      "return_home": false
+     },
+     {
+      "intent": "spray",
+      "ids": [
+       88
+      ],
+      "rows": [],
+      "all": false,
+      "ranges": [],
+      "side": null,
+      "exclude_ids": [],
+      "exclude_rows": [],
+      "pick": null,
+      "description": false,
+      "return_home": false
+     },
+     {
+      "intent": "monitor",
+      "ids": [
+       160
+      ],
+      "rows": [],
+      "all": false,
+      "ranges": [],
+      "side": null,
+      "exclude_ids": [],
+      "exclude_rows": [],
+      "pick": null,
+      "description": false,
+      "return_home": false
+     },
+     {
+      "intent": "spray",
+      "ids": [
+       230
+      ],
+      "rows": [],
+      "all": false,
+      "ranges": [],
+      "side": null,
+      "exclude_ids": [],
+      "exclude_rows": [],
+      "pick": null,
+      "description": false,
+      "return_home": true
+     }
+    ],
+    "status": "ok"
+   },
+   "kpi1_correct": false,
+   "status": "ok",
+   "template": {
+    "missions": [
+     {
+      "intent": "monitor",
+      "targets": {
+       "ids": [
+        1
+       ],
+       "ranges": [],
+       "rows": [],
+       "all": false,
+       "side": null,
+       "exclude_ids": [],
+       "exclude_rows": [],
+       "pick": null,
+       "description": null
+      },
+      "return_home": false
+     },
+     {
+      "intent": "spray",
+      "targets": {
+       "ids": [
+        88
+       ],
+       "ranges": [],
+       "rows": [],
+       "all": false,
+       "side": null,
+       "exclude_ids": [],
+       "exclude_rows": [],
+       "pick": null,
+       "description": null
+      },
+      "return_home": false
+     },
+     {
+      "intent": "monitor",
+      "targets": {
+       "ids": [
+        14
+       ],
+       "ranges": [],
+       "rows": [],
+       "all": false,
+       "side": null,
+       "exclude_ids": [],
+       "exclude_rows": [],
+       "pick": null,
+       "description": null
+      },
+      "return_home": false
+     },
+     {
+      "intent": "spray",
+      "targets": {
+       "ids": [
+        2
+       ],
+       "ranges": [],
+       "rows": [],
+       "all": false,
+       "side": null,
+       "exclude_ids": [],
+       "exclude_rows": [],
+       "pick": null,
+       "description": null
+      },
+      "return_home": false
+     },
+     {
+      "intent": "monitor",
+      "targets": {
+       "ids": [
+        130
+       ],
+       "ranges": [],
+       "rows": [],
+       "all": false,
+       "side": null,
+       "exclude_ids": [],
+       "exclude_rows": [],
+       "pick": null,
+       "description": null
+      },
+      "return_home": true
+     }
+    ],
+    "question": null,
+    "reason": null
+   },
+   "message": ""
+  },
+  {
+   "id": "long_b_4",
+   "group": "long_b",
+   "category": "long",
+   "text": "picture of 14 please, then spray 88, then picture of 160, and at the end spray 230",
+   "gold": {
+    "missions": [
+     {
+      "intent": "monitor",
+      "ids": [
+       14
+      ],
+      "rows": [],
+      "all": false,
+      "ranges": [],
+      "side": null,
+      "exclude_ids": [],
+      "exclude_rows": [],
+      "pick": null,
+      "description": false,
+      "return_home": false
+     },
+     {
+      "intent": "spray",
+      "ids": [
+       88
+      ],
+      "rows": [],
+      "all": false,
+      "ranges": [],
+      "side": null,
+      "exclude_ids": [],
+      "exclude_rows": [],
+      "pick": null,
+      "description": false,
+      "return_home": false
+     },
+     {
+      "intent": "monitor",
+      "ids": [
+       160
+      ],
+      "rows": [],
+      "all": false,
+      "ranges": [],
+      "side": null,
+      "exclude_ids": [],
+      "exclude_rows": [],
+      "pick": null,
+      "description": false,
+      "return_home": false
+     },
+     {
+      "intent": "spray",
+      "ids": [
+       230
+      ],
+      "rows": [],
+      "all": false,
+      "ranges": [],
+      "side": null,
+      "exclude_ids": [],
+      "exclude_rows": [],
+      "pick": null,
+      "description": false,
+      "return_home": true
+     }
+    ],
+    "status": "ok"
+   },
+   "kpi1_correct": false,
+   "status": "ok",
+   "template": {
+    "missions": [
+     {
+      "intent": "monitor",
+      "targets": {
+       "ids": [
+        14
+       ],
+       "ranges": [],
+       "rows": [],
+       "all": false,
+       "side": null,
+       "exclude_ids": [],
+       "exclude_rows": [],
+       "pick": null,
+       "description": null
+      },
+      "return_home": false
+     },
+     {
+      "intent": "spray",
+      "targets": {
+       "ids": [
+        88
+       ],
+       "ranges": [],
+       "rows": [],
+       "all": false,
+       "side": null,
+       "exclude_ids": [],
+       "exclude_rows": [],
+       "pick": null,
+       "description": null
+      },
+      "return_home": false
+     },
+     {
+      "intent": "monitor",
+      "targets": {
+       "ids": [
+        1,
+        160
+       ],
+       "ranges": [],
+       "rows": [],
+       "all": false,
+       "side": null,
+       "exclude_ids": [],
+       "exclude_rows": [],
+       "pick": null,
+       "description": null
+      },
+      "return_home": false
+     },
+     {
+      "intent": "spray",
+      "targets": {
+       "ids": [
+        2,
+        130
+       ],
+       "ranges": [],
+       "rows": [],
+       "all": false,
+       "side": null,
+       "exclude_ids": [],
+       "exclude_rows": [],
+       "pick": null,
+       "description": null
+      },
+      "return_home": true
+     }
+    ],
+    "question": null,
+    "reason": null
+   },
+   "message": ""
+  }
+ ],
+ "by_voice": {
+  "en_GB-vctk-medium": [
+   28,
+   29
+  ],
+  "en_US-libritts_r-medium": [
+   22,
+   29
+  ],
+  "it_IT-paola-medium": [
+   3,
+   14
+  ]
+ },
+ "noisy": [
+  18,
+  24
+ ],
+ "speech_median_s": 0.2645,
+ "max_total_s": 6.88,
+ "recordings": [
+  {
+   "id": "rng_a_1",
+   "voice": "en_GB-vctk-medium",
+   "noisy": true,
+   "spoken": "Spray grapes 10 to 20.",
+   "heard": "Spray grapes 10 to 20.",
+   "speech_s": 0.86,
+   "total_s": 2.17,
+   "correct": true
+  },
+  {
+   "id": "rng_a_2",
+   "voice": "en_US-libritts_r-medium",
+   "noisy": false,
+   "spoken": "spray from number 10 until number 20",
+   "heard": "Spray from number 10 until number 20.",
+   "speech_s": 0.253,
+   "total_s": 1.54,
+   "correct": true
+  },
+  {
+   "id": "rng_a_3",
+   "voice": "en_GB-vctk-medium",
+   "noisy": false,
+   "spoken": "Please treat every grape between 10 and 20.",
+   "heard": "Please treat every grape between 10 and 20.",
+   "speech_s": 0.212,
+   "total_s": 1.5,
+   "correct": true
+  },
+  {
+   "id": "rng_a_4",
+   "voice": "it_IT-paola-medium",
+   "noisy": true,
+   "spoken": "go and spray the grapes 10-20",
+   "heard": "Doanspray tegrape 10-20.",
+   "speech_s": 0.298,
+   "total_s": 1.6,
+   "correct": true
+  },
+  {
+   "id": "rng_b_1",
+   "voice": "en_GB-vctk-medium",
+   "noisy": false,
+   "spoken": "Photograph grapes 181 through 190.",
+   "heard": "Photograph grapes 181 through 190.",
+   "speech_s": 0.243,
+   "total_s": 1.58,
+   "correct": true
+  },
+  {
+   "id": "rng_b_2",
+   "voice": "en_US-libritts_r-medium",
+   "noisy": false,
+   "spoken": "take the pictures of grapes from 181 to 190 please",
+   "heard": "Take the pictures of grapes from 1, 181 to 1, 190 please.",
+   "speech_s": 0.341,
+   "total_s": 1.68,
+   "correct": false
+  },
+  {
+   "id": "rng_b_3",
+   "voice": "en_GB-vctk-medium",
+   "noisy": true,
+   "spoken": "Inspect numbers 181-190.",
+   "heard": "Inspect numbers 181-190.",
+   "speech_s": 0.228,
+   "total_s": 1.55,
+   "correct": true
+  },
+  {
+   "id": "rng_b_4",
+   "voice": "en_US-libritts_r-medium",
+   "noisy": false,
+   "spoken": "I want photos of all bunches from 181 up to 190",
+   "heard": "I want photos of all bunches from one, hundred eighty-one up to one, hundred ninety.",
+   "speech_s": 0.364,
+   "total_s": 1.67,
+   "correct": true
+  },
+  {
+   "id": "side_a_1",
+   "voice": "it_IT-paola-medium",
+   "noisy": false,
+   "spoken": "Spray the left side of row 2.",
+   "heard": "Spray telephsida of row 2.",
+   "speech_s": 0.265,
+   "total_s": 3.28,
+   "correct": false
+  },
+  {
+   "id": "side_a_2",
+   "voice": "en_US-libritts_r-medium",
+   "noisy": true,
+   "spoken": "row 2, only left side, make the spray",
+   "heard": "Row 2 only left side. Make the spray.",
+   "speech_s": 0.271,
+   "total_s": 1.46,
+   "correct": true
+  },
+  {
+   "id": "side_a_3",
+   "voice": "en_GB-vctk-medium",
+   "noisy": false,
+   "spoken": "Treat the grapes on the left-hand side of the second row.",
+   "heard": "Treat the grapes on the left hand side of the second row.",
+   "speech_s": 0.31,
+   "total_s": 1.47,
+   "correct": true
+  },
+  {
+   "id": "side_a_4",
+   "voice": "en_US-libritts_r-medium",
+   "noisy": false,
+   "spoken": "spray second row but just the left side",
+   "heard": "Spray second row but just the left side.",
+   "speech_s": 0.239,
+   "total_s": 1.38,
+   "correct": true
+  },
+  {
+   "id": "side_b_1",
+   "voice": "en_GB-vctk-medium",
+   "noisy": true,
+   "spoken": "Take photos of the right side of row 1.",
+   "heard": "Take photos of the right side of row 1.",
+   "speech_s": 0.275,
+   "total_s": 1.42,
+   "correct": true
+  },
+  {
+   "id": "side_b_2",
+   "voice": "it_IT-paola-medium",
+   "noisy": false,
+   "spoken": "monitor first row, right side only",
+   "heard": "Monitor faster raw. Releases only.",
+   "speech_s": 0.226,
+   "total_s": 1.58,
+   "correct": false
+  },
+  {
+   "id": "side_b_3",
+   "voice": "en_GB-vctk-medium",
+   "noisy": false,
+   "spoken": "Check the grapes on the right-hand side of the first row.",
+   "heard": "Check the grapes on the right-hand side of the first row.",
+   "speech_s": 0.348,
+   "total_s": 1.5,
+   "correct": true
+  },
+  {
+   "id": "side_b_4",
+   "voice": "en_US-libritts_r-medium",
+   "noisy": true,
+   "spoken": "inspect the right side from row number one",
+   "heard": "Inspect the right side from row number 1.",
+   "speech_s": 0.264,
+   "total_s": 1.32,
+   "correct": true
+  },
+  {
+   "id": "exc_a_1",
+   "voice": "en_GB-vctk-medium",
+   "noisy": false,
+   "spoken": "Spray row 2 except grape 95.",
+   "heard": "Spray row 2 except grape 95.",
+   "speech_s": 0.148,
+   "total_s": 1.33,
+   "correct": true
+  },
+  {
+   "id": "exc_a_2",
+   "voice": "en_US-libritts_r-medium",
+   "noisy": false,
+   "spoken": "spray all the row 2 but not number 95",
+   "heard": "Spray all the row 2 but not number 95.",
+   "speech_s": 0.285,
+   "total_s": 1.51,
+   "correct": true
+  },
+  {
+   "id": "exc_a_3",
+   "voice": "it_IT-paola-medium",
+   "noisy": true,
+   "spoken": "Treat the second row, skip grape 95.",
+   "heard": "Tratte secondo skip grape 95.",
+   "speech_s": 0.225,
+   "total_s": 1.56,
+   "correct": false
+  },
+  {
+   "id": "exc_a_4",
+   "voice": "en_US-libritts_r-medium",
+   "noisy": false,
+   "spoken": "make spray in row 2, without the 95",
+   "heard": "Make spraying row 2 without the 95.",
+   "speech_s": 0.248,
+   "total_s": 1.43,
+   "correct": true
+  },
+  {
+   "id": "exc_b_1",
+   "voice": "en_GB-vctk-medium",
+   "noisy": false,
+   "spoken": "Photograph all grapes except those in row 3.",
+   "heard": "Photograph all grapes except those in row 3.",
+   "speech_s": 0.271,
+   "total_s": 1.42,
+   "correct": true
+  },
+  {
+   "id": "exc_b_2",
+   "voice": "en_US-libritts_r-medium",
+   "noisy": true,
+   "spoken": "take picture of every grape but not the row 3",
+   "heard": "Take picture of every grape but not the row 3.",
+   "speech_s": 0.286,
+   "total_s": 1.43,
+   "correct": true
+  },
+  {
+   "id": "exc_b_3",
+   "voice": "en_GB-vctk-medium",
+   "noisy": false,
+   "spoken": "Monitor the whole vineyard, leaving out row 3.",
+   "heard": "Monitor the whole vineyard, leaving out row 3.",
+   "speech_s": 0.286,
+   "total_s": 1.43,
+   "correct": true
+  },
+  {
+   "id": "exc_b_4",
+   "voice": "it_IT-paola-medium",
+   "noisy": false,
+   "spoken": "inspect everything apart from the third row",
+   "heard": "Inspect the editing apart from that tier row.",
+   "speech_s": 0.26,
+   "total_s": 1.57,
+   "correct": false
+  },
+  {
+   "id": "pick_a_1",
+   "voice": "en_GB-vctk-medium",
+   "noisy": true,
+   "spoken": "Spray the first three grapes of row 1.",
+   "heard": "Spray the first three grapes of row 1.",
+   "speech_s": 0.265,
+   "total_s": 1.45,
+   "correct": true
+  },
+  {
+   "id": "pick_a_2",
+   "voice": "en_US-libritts_r-medium",
+   "noisy": false,
+   "spoken": "in row 1 spray only the first 3",
+   "heard": "In row 1 spray only the first 3.",
+   "speech_s": 0.098,
+   "total_s": 1.36,
+   "correct": true
+  },
+  {
+   "id": "pick_a_3",
+   "voice": "en_GB-vctk-medium",
+   "noisy": false,
+   "spoken": "Treat the first three bunches in the first row.",
+   "heard": "Treat the first three bunches in the first row.",
+   "speech_s": 0.278,
+   "total_s": 1.57,
+   "correct": true
+  },
+  {
+   "id": "pick_a_4",
+   "voice": "en_US-libritts_r-medium",
+   "noisy": true,
+   "spoken": "spray first 3 grape from row number 1",
+   "heard": "Spray first three grape from row number 1.",
+   "speech_s": 0.264,
+   "total_s": 1.45,
+   "correct": true
+  },
+  {
+   "id": "pick_b_1",
+   "voice": "it_IT-paola-medium",
+   "noisy": false,
+   "spoken": "Photograph the last five grapes of row 3.",
+   "heard": "Photograph the last five grape soft 23.",
+   "speech_s": 0.163,
+   "total_s": 6.72,
+   "correct": false
+  },
+  {
+   "id": "pick_b_2",
+   "voice": "en_US-libritts_r-medium",
+   "noisy": false,
+   "spoken": "take the picture of last 5 grapes in third row",
+   "heard": "Take the picture of last five grapes in third row.",
+   "speech_s": 0.585,
+   "total_s": 1.76,
+   "correct": true
+  },
+  {
+   "id": "pick_b_3",
+   "voice": "en_GB-vctk-medium",
+   "noisy": true,
+   "spoken": "Inspect the final five bunches in row 3.",
+   "heard": "Inspect the final 5 bunches in row 3.",
+   "speech_s": 0.14,
+   "total_s": 1.52,
+   "correct": true
+  },
+  {
+   "id": "pick_b_4",
+   "voice": "en_US-libritts_r-medium",
+   "noisy": false,
+   "spoken": "row 3: check only the last 5",
+   "heard": "Row 3. Check only the last five.",
+   "speech_s": 0.253,
+   "total_s": 1.55,
+   "correct": true
+  },
+  {
+   "id": "near_a_1",
+   "voice": "en_GB-vctk-medium",
+   "noisy": false,
+   "spoken": "Photograph the nearest grape.",
+   "heard": "Photograph the nearest grape.",
+   "speech_s": 0.22,
+   "total_s": 1.52,
+   "correct": true
+  },
+  {
+   "id": "near_a_2",
+   "voice": "it_IT-paola-medium",
+   "noisy": true,
+   "spoken": "go to closest grape and take picture",
+   "heard": "Do to close the scrap and take pictures.",
+   "speech_s": 0.252,
+   "total_s": 1.5,
+   "correct": false
+  },
+  {
+   "id": "near_a_3",
+   "voice": "en_GB-vctk-medium",
+   "noisy": false,
+   "spoken": "Take a photo of the grape that is closest to you.",
+   "heard": "Take a photo of the grape that is closest to you.",
+   "speech_s": 0.311,
+   "total_s": 1.46,
+   "correct": true
+  },
+  {
+   "id": "near_a_4",
+   "voice": "en_US-libritts_r-medium",
+   "noisy": false,
+   "spoken": "check the grape nearest to the robot",
+   "heard": "Check the grape nearest to the robot.",
+   "speech_s": 0.241,
+   "total_s": 1.51,
+   "correct": true
+  },
+  {
+   "id": "near_b_1",
+   "voice": "en_GB-vctk-medium",
+   "noisy": true,
+   "spoken": "Spray the two nearest grapes.",
+   "heard": "Spray the two nearest grapes.",
+   "speech_s": 0.23,
+   "total_s": 1.39,
+   "correct": true
+  },
+  {
+   "id": "near_b_2",
+   "voice": "en_US-libritts_r-medium",
+   "noisy": false,
+   "spoken": "spray the 2 closest grapes to you",
+   "heard": "Spray the two closest grapes to you.",
+   "speech_s": 0.151,
+   "total_s": 1.4,
+   "correct": true
+  },
+  {
+   "id": "near_b_3",
+   "voice": "it_IT-paola-medium",
+   "noisy": false,
+   "spoken": "Treat the two bunches that are nearest.",
+   "heard": "Treat the book that is at the arena.",
+   "speech_s": 0.252,
+   "total_s": 1.52,
+   "correct": false
+  },
+  {
+   "id": "near_b_4",
+   "voice": "en_US-libritts_r-medium",
+   "noisy": true,
+   "spoken": "make spray on two most near grapes",
+   "heard": "Make spray on two most near grapes.",
+   "speech_s": 0.242,
+   "total_s": 1.4,
+   "correct": true
+  },
+  {
+   "id": "look_a_1",
+   "voice": "en_GB-vctk-medium",
+   "noisy": false,
+   "spoken": "Spray the loose bunches in row 3.",
+   "heard": "Spray the loose bunches in row 3.",
+   "speech_s": 0.267,
+   "total_s": 3.31,
+   "correct": true
+  },
+  {
+   "id": "look_a_2",
+   "voice": "en_US-libritts_r-medium",
+   "noisy": false,
+   "spoken": "in row 3 spray only the grapes that look small and loose",
+   "heard": "In row 3 spray only the grapes that look small and loose.",
+   "speech_s": 0.308,
+   "total_s": 2.86,
+   "correct": true
+  },
+  {
+   "id": "look_a_3",
+   "voice": "en_GB-vctk-medium",
+   "noisy": true,
+   "spoken": "Treat the sparse, thin bunches in the third row.",
+   "heard": "Treat the sparse thin bunches in the thorough drove.",
+   "speech_s": 0.295,
+   "total_s": 1.62,
+   "correct": false
+  },
+  {
+   "id": "look_a_4",
+   "voice": "it_IT-paola-medium",
+   "noisy": false,
+   "spoken": "spray the not dense bunches of row 3",
+   "heard": "Spray ten not dense bun che s'offr'uttre.",
+   "speech_s": 0.329,
+   "total_s": 1.88,
+   "correct": false
+  },
+  {
+   "id": "look_b_1",
+   "voice": "en_GB-vctk-medium",
+   "noisy": false,
+   "spoken": "Photograph the yellowish bunches in row 2.",
+   "heard": "Photograph the yellowish bunches in row 2.",
+   "speech_s": 0.28,
+   "total_s": 3.31,
+   "correct": true
+  },
+  {
+   "id": "look_b_2",
+   "voice": "en_US-libritts_r-medium",
+   "noisy": true,
+   "spoken": "take picture of grapes with yellow colour in the second row",
+   "heard": "Take picture of grapes with yellow color in second row.",
+   "speech_s": 0.281,
+   "total_s": 2.8,
+   "correct": true
+  },
+  {
+   "id": "look_b_3",
+   "voice": "en_GB-vctk-medium",
+   "noisy": false,
+   "spoken": "Inspect the grapes in row 2 that look yellow-green.",
+   "heard": "Inspect the grapes in row 2 that look yellow-green.",
+   "speech_s": 0.292,
+   "total_s": 2.9,
+   "correct": true
+  },
+  {
+   "id": "look_b_4",
+   "voice": "en_US-libritts_r-medium",
+   "noisy": false,
+   "spoken": "check in row 2 the bunches that are yellowish",
+   "heard": "Check in row 2, the bunches that are yellowish.",
+   "speech_s": 0.303,
+   "total_s": 2.93,
+   "correct": true
+  },
+  {
+   "id": "best_a_1",
+   "voice": "it_IT-paola-medium",
+   "noisy": true,
+   "spoken": "Photograph the ripest bunch.",
+   "heard": "Photograph t\u0103rii peste bunci.",
+   "speech_s": 0.194,
+   "total_s": 1.49,
+   "correct": false
+  },
+  {
+   "id": "best_a_2",
+   "voice": "en_US-libritts_r-medium",
+   "noisy": false,
+   "spoken": "take a picture of the most ripe grape",
+   "heard": "Take a picture of the most ripe grape.",
+   "speech_s": 0.283,
+   "total_s": 6.77,
+   "correct": true
+  },
+  {
+   "id": "best_a_3",
+   "voice": "en_GB-vctk-medium",
+   "noisy": false,
+   "spoken": "Show me the ripest grape in the vineyard.",
+   "heard": "Show me the ripest grape in the vineyard.",
+   "speech_s": 0.244,
+   "total_s": 6.78,
+   "correct": true
+  },
+  {
+   "id": "best_a_4",
+   "voice": "en_US-libritts_r-medium",
+   "noisy": true,
+   "spoken": "find most mature bunch and photograph it",
+   "heard": "Find most mature bunch and photograph it.",
+   "speech_s": 0.243,
+   "total_s": 6.88,
+   "correct": true
+  },
+  {
+   "id": "best_b_1",
+   "voice": "en_GB-vctk-medium",
+   "noisy": false,
+   "spoken": "Spray the three densest bunches in row 1.",
+   "heard": "Spray the three densest bunches in row 1.",
+   "speech_s": 0.29,
+   "total_s": 3.04,
+   "correct": true
+  },
+  {
+   "id": "best_b_2",
+   "voice": "it_IT-paola-medium",
+   "noisy": false,
+   "spoken": "in first row spray the 3 most compact grapes",
+   "heard": "Infesteroar spray 3 most compact grapes.",
+   "speech_s": 0.276,
+   "total_s": 6.82,
+   "correct": false
+  },
+  {
+   "id": "best_b_3",
+   "voice": "en_GB-vctk-medium",
+   "noisy": true,
+   "spoken": "Treat the three most tightly packed bunches of row 1.",
+   "heard": "Treat the three most tightly packed bunches of row 1.",
+   "speech_s": 0.291,
+   "total_s": 2.98,
+   "correct": true
+  },
+  {
+   "id": "best_b_4",
+   "voice": "en_US-libritts_r-medium",
+   "noisy": false,
+   "spoken": "row 1, spray three thickest bunches",
+   "heard": "Row 1, Spray three thickest bunches.",
+   "speech_s": 0.129,
+   "total_s": 2.87,
+   "correct": true
+  },
+  {
+   "id": "mapid_a_1",
+   "voice": "en_GB-vctk-medium",
+   "noisy": false,
+   "spoken": "Map the vineyard, then spray grape 12.",
+   "heard": "Map the vineyard, then spray grape 12.",
+   "speech_s": 0.269,
+   "total_s": 2.3,
+   "correct": true
+  },
+  {
+   "id": "mapid_a_2",
+   "voice": "en_US-libritts_r-medium",
+   "noisy": true,
+   "spoken": "first do the map and after spray number 12",
+   "heard": "First do the mapping after spray number 12.",
+   "speech_s": 0.255,
+   "total_s": 2.18,
+   "correct": false
+  },
+  {
+   "id": "mapid_a_3",
+   "voice": "it_IT-paola-medium",
+   "noisy": false,
+   "spoken": "Scan the field and afterwards treat grape 12.",
+   "heard": "Scante Fjelland afterwards, start grape 12.",
+   "speech_s": 0.264,
+   "total_s": 1.49,
+   "correct": false
+  },
+  {
+   "id": "mapid_a_4",
+   "voice": "en_US-libritts_r-medium",
+   "noisy": false,
+   "spoken": "make mapping, when finish go spray grape 12",
+   "heard": "Make mapping when finished go spray grape 12.",
+   "speech_s": 0.228,
+   "total_s": 2.23,
+   "correct": true
+  },
+  {
+   "id": "mapid_b_1",
+   "voice": "en_GB-vctk-medium",
+   "noisy": true,
+   "spoken": "Build the map and then photograph grapes 7 and 200.",
+   "heard": "Build the map and then photograph grapes 7 and 200.",
+   "speech_s": 0.279,
+   "total_s": 2.28,
+   "correct": true
+  },
+  {
+   "id": "mapid_b_2",
+   "voice": "en_US-libritts_r-medium",
+   "noisy": false,
+   "spoken": "do mapping first, then picture of 7 and 200",
+   "heard": "Do mapping first, then picture of 7 and 2. Hundred.",
+   "speech_s": 0.363,
+   "total_s": 2.38,
+   "correct": false
+  },
+  {
+   "id": "mapid_b_3",
+   "voice": "en_GB-vctk-medium",
+   "noisy": false,
+   "spoken": "Map everything, and once that is done inspect numbers 7 and 200.",
+   "heard": "Map everything and once that is done inspect numbers 7 and 200.",
+   "speech_s": 2.718,
+   "total_s": 4.93,
+   "correct": true
+  },
+  {
+   "id": "mapid_b_4",
+   "voice": "it_IT-paola-medium",
+   "noisy": true,
+   "spoken": "scan the vineyard than check the grape 7 and the grape 200",
+   "heard": "Scante vineyard, then check the grape 7 and then grape 200.",
+   "speech_s": 0.326,
+   "total_s": 2.39,
+   "correct": true
+  },
+  {
+   "id": "long_a_1",
+   "voice": "en_GB-vctk-medium",
+   "noisy": false,
+   "spoken": "Spray grape 3, photograph 50, spray 120, then photograph 201.",
+   "heard": "Spray grape 3. Photograph 50. Spray 120. Then photograph 201.",
+   "speech_s": 0.351,
+   "total_s": 4.09,
+   "correct": true
+  },
+  {
+   "id": "long_a_2",
+   "voice": "en_US-libritts_r-medium",
+   "noisy": false,
+   "spoken": "first spray 3, second take picture 50, third spray 120, last take picture 201",
+   "heard": "First spray 3. Second take picture 50. Third spray 1. 120. Last take picture 2. 101.",
+   "speech_s": 0.459,
+   "total_s": 4.04,
+   "correct": false
+  },
+  {
+   "id": "long_a_3",
+   "voice": "en_GB-vctk-medium",
+   "noisy": true,
+   "spoken": "Treat number 3, inspect number 50, treat number 120 and finally inspect number 201.",
+   "heard": "Treat number 3, inspect number 50, treat number 120 and finally inspect number 201.",
+   "speech_s": 0.132,
+   "total_s": 3.62,
+   "correct": true
+  },
+  {
+   "id": "long_a_4",
+   "voice": "en_US-libritts_r-medium",
+   "noisy": false,
+   "spoken": "spray number 3 then photo number 50 then spray number 120 then photo number 201",
+   "heard": "Spray number 3, then photo number 50, then spray number 1. 120, then photo number 2. 101.",
+   "speech_s": 0.16,
+   "total_s": 3.73,
+   "correct": false
+  },
+  {
+   "id": "long_b_1",
+   "voice": "it_IT-paola-medium",
+   "noisy": false,
+   "spoken": "Inspect 14, spray 88, inspect 160 and spray 230.",
+   "heard": "Inspect 14, spray 88. Inspect 160, spray 230.",
+   "speech_s": 0.112,
+   "total_s": 3.61,
+   "correct": true
+  },
+  {
+   "id": "long_b_2",
+   "voice": "en_US-libritts_r-medium",
+   "noisy": true,
+   "spoken": "go photo 14, after spray 88, after photo 160, after spray 230",
+   "heard": "Go photo 14 after spray 88 after photo 1, 160 after spray 2, 130.",
+   "speech_s": 0.132,
+   "total_s": 4.4,
+   "correct": false
+  },
+  {
+   "id": "long_b_3",
+   "voice": "en_GB-vctk-medium",
+   "noisy": false,
+   "spoken": "Photograph grape 14, treat grape 88, photograph grape 160, and then treat grape 230.",
+   "heard": "Photograph grape 14, treat grape 88, photograph grape 160, and then treat grape 230.",
+   "speech_s": 0.137,
+   "total_s": 3.64,
+   "correct": true
+  },
+  {
+   "id": "long_b_4",
+   "voice": "en_US-libritts_r-medium",
+   "noisy": false,
+   "spoken": "picture of 14 please, then spray 88, then picture of 160, and at the end spray 230",
+   "heard": "Picture of 14 please, then spray 88, then picture of 1, 160, and at the end spray 2, 130.",
+   "speech_s": 0.162,
+   "total_s": 3.74,
+   "correct": false
+  }
+ ]
+}

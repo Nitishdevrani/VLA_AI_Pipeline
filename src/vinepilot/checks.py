@@ -1,11 +1,14 @@
 """Deterministic plan checks: decide whether the robot may act on a filled template and resolve its targets."""
 from vinepilot.schema import validate_template
-from vinepilot.vineyard import goal_pose, row_of, in_geofence
+from vinepilot.targets import describe, full, is_empty, select, unknown_ids
+from vinepilot.vineyard import goal_pose, in_geofence
 
 MAX_SPRAY_NO_CONFIRM = 5
 
 NO_MAP = "There is no map yet. Run mapping first?"
-BY_APPEARANCE = "I can't pick grapes by appearance yet; give a grape number or a row."
+BY_APPEARANCE = "I can't pick grapes by appearance without pictures of them; give a grape number or a row."
+APPEARANCE_AFTER_MAP = ("I can pick grapes by appearance once the new map and its pictures are ready. "
+                        "Shall I only map now, and you ask again afterwards?")
 WHICH_GRAPES = "Which grapes?"
 
 
@@ -65,25 +68,14 @@ def _with_skipped(message, skipped):
     return " ".join(x for x in (message, note) if x)
 
 
-def _select(targets, entries, by_id):
-    """Entries a map-using mission points at: ids first (user order, de-duplicated), then rows / all in file order."""
-    chosen, seen = [], set()
-    for i in targets["ids"]:
-        if i not in seen:
-            seen.add(i)
-            chosen.append(by_id[i])
-    if targets["all"] or targets["rows"]:
-        for e in entries:
-            if e["id"] in seen:
-                continue
-            if targets["all"] or row_of(e) in targets["rows"]:
-                seen.add(e["id"])
-                chosen.append(e)
-    return chosen
+def only_few_ids(t):
+    """Grapes named one by one, few enough to spray without asking."""
+    return bool(t["ids"]) and len(t["ids"]) <= MAX_SPRAY_NO_CONFIRM and not (t["ranges"] or t["rows"] or t["all"])
 
 
-def check(template, entries):
-    """Validate a template against the map. Returns status, message, resolved missions and skipped grapes."""
+def check(template, entries, scores=None, robot_xy=None):
+    """Validate a template against the map. Returns status, message, resolved missions and skipped grapes.
+    scores: {mission index: {grape id: 0-1}} for missions that pick by appearance (vision.py)."""
     errors = validate_template(template)
     if errors:
         return _result("error", "; ".join(errors))
@@ -95,50 +87,55 @@ def check(template, entries):
     if first["intent"] == "clarify":
         return _result("clarify", template["question"])
 
-    by_id = {e["id"]: e for e in entries}
+    known = sorted(e["id"] for e in entries)
+    scores = scores or {}
 
     # Pass 1: clarify rules over every mission, in mission order (first failure decides).
     mapping_planned = False
     selections = []  # per mission: chosen entries, or None when deferred / not a grape mission
-    for m in missions:
-        intent, t = m["intent"], m["targets"]
+    for k, m in enumerate(missions):
+        intent, t = m["intent"], full(m["targets"])
         chosen = None
         if intent == "map":
             mapping_planned = True
         elif intent in ("monitor", "spray"):
             if not entries and not mapping_planned:
                 return _result("clarify", NO_MAP)
-            if t["ids"] and mapping_planned:
-                return _result("clarify", "Grape numbers from before mapping may not match "
-                               "the new map. Which grapes should I use after mapping?")
-            unknown = [i for i in t["ids"] if i not in by_id]
-            if unknown:
-                return _result("clarify", unknown_message(unknown, sorted(by_id)))
-            if t["description"] and not (t["ids"] or t["rows"] or t["all"]):
-                return _result("clarify", BY_APPEARANCE)
-            if not (t["ids"] or t["rows"] or t["all"]):
+            if is_empty(t):
                 return _result("clarify", WHICH_GRAPES)
-            if not mapping_planned:
-                chosen = _select(t, entries, by_id)
+            if mapping_planned:  # chosen from the new map, whose grape numbers are the numbers on the signs
+                if t["description"]:
+                    return _result("clarify", APPEARANCE_AFTER_MAP)
+            else:
+                unknown = unknown_ids(t, entries)
+                if unknown:
+                    return _result("clarify", unknown_message(unknown, known))
+                if t["description"] and k not in scores:
+                    return _result("clarify", BY_APPEARANCE)
+                chosen = select(t, entries, robot_xy, scores.get(k))
                 if not chosen:
+                    if t["description"]:
+                        return _result("clarify", "I found no grape that matches \"%s\". Which grapes?"
+                                       % t["description"])
+                    if t["ranges"] and not t["rows"]:
+                        return _result("clarify", "None of these grapes is in the map (%d grapes, numbers between "
+                                       "%d and %d). Which grapes?" % (len(known), known[0], known[-1]))
                     return _result("clarify", "No grapes found in the selected rows. Which grapes?")
         selections.append(chosen)
 
     # Pass 2: resolve, skip unreachable grapes, then confirm.
     resolved, skipped, skipped_ids = [], [], set()
-    spray_total, deferred_spray = 0, None
+    spray_total, deferred_spray, by_look = 0, [], []
     for m, chosen in zip(missions, selections):
-        intent, t = m["intent"], m["targets"]
+        intent, t = m["intent"], full(m["targets"])
         out = {"intent": intent, "entries": [], "rows": [], "all": False,
                "return_home": m["return_home"]}
         if intent in ("monitor", "spray"):
             out["rows"], out["all"] = list(t["rows"]), t["all"]
             if chosen is None:
-                out["entries"] = None
-                if intent == "spray" and deferred_spray is None:
-                    deferred_spray = ("every mapped grape" if t["all"] else
-                                      "every grape mapped in row %s"
-                                      % " and ".join(str(r) for r in t["rows"]))
+                out["entries"], out["target"] = None, t
+                if intent == "spray" and not only_few_ids(t):
+                    deferred_spray.append(describe(t))
             else:
                 usable = []
                 for e in chosen:
@@ -155,13 +152,19 @@ def check(template, entries):
                 out["entries"] = usable
                 if intent == "spray":
                     spray_total += len(usable)
+                    if t["description"]:
+                        by_look.append("\"%s\" (grape%s %s)" % (t["description"], "" if len(usable) == 1 else "s",
+                                                               _join([e["id"] for e in usable])))
         resolved.append(out)
 
     # unreachable grapes are named with their reason, after any other message (spec, check 5)
     if spray_total > MAX_SPRAY_NO_CONFIRM:
         return _result("confirm", _with_skipped("This sprays %d grapes. Go ahead?" % spray_total, skipped),
                        resolved, skipped)
+    if by_look:  # the model judged the pictures: the user sees which grapes it chose before anything is sprayed
+        return _result("confirm", _with_skipped("This sprays the grapes that match %s. Go ahead?"
+                                                % " and ".join(by_look), skipped), resolved, skipped)
     if deferred_spray:
-        return _result("confirm", _with_skipped("This sprays %s. Go ahead?" % deferred_spray, skipped),
+        return _result("confirm", _with_skipped("This sprays %s. Go ahead?" % " and ".join(deferred_spray), skipped),
                        resolved, skipped)
     return _result("ok", _with_skipped("", skipped), resolved, skipped)

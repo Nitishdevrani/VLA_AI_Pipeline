@@ -98,7 +98,7 @@ class StopFlagTest(Base):
         steps = [{"op": "resolve_and_run", "action": "APPROACH", "rows": [2], "all": False},
                  {"op": "routine", "name": "BASE_HOME"}]
         recs = run_steps(steps, self.map_path, self.out, dry_run=True, backend=fb)
-        self.assertEqual([c[1] for c in fb.calls if c[0] == "goal"], [3])
+        self.assertEqual([c[1] for c in fb.calls if c[0] == "goal"], [4])
         self.assertNotIn(("routine", "BASE_HOME"), fb.calls)
         self.assertTrue(recs[-1]["stopped"])
         self.assertEqual(recs[-1]["op"], "resolve_and_run")
@@ -217,7 +217,8 @@ class GrapeCountTest(Base):
         recs = run_steps(steps, sparse, self.out, dry_run=True, backend=fb)
         rr = recs[-1]
         self.assertEqual((rr["grapes_done"], rr["grapes_total"]), (0, 2))
-        self.assertTrue(rr["note"].startswith("0 of 2 grapes done: 2 unreachable (grape 6: no usable pose"))
+        self.assertTrue(rr["note"].startswith("0 of 2 grapes done: 2 unreachable (grape 8: outside"))
+        self.assertIn("grape 6: no usable pose", rr["note"])
         code, out, _ = self.cli([self.plan_file({"steps": steps})], FlagBackend())  # the full MAP
         self.assertEqual(code, 0)
         self.assertIn("done: ", out)
@@ -228,7 +229,7 @@ class GrapeCountTest(Base):
         steps = [{"op": "resolve_and_run", "action": "APPROACH", "rows": [2], "all": False}]
         rr = run_steps(steps, self.map_path, self.out, dry_run=True, backend=fb)[-1]
         self.assertEqual((rr["grapes_done"], rr["grapes_total"]), (1, 2))
-        self.assertIn("NAV failed for grape 3", rr["note"])
+        self.assertIn("NAV failed for grape 4", rr["note"])
 
 
 class FakeRospy:
@@ -256,6 +257,7 @@ class SignalTest(Base):
         self.addCleanup(signal.signal, signal.SIGINT, signal.getsignal(signal.SIGINT))
         self.addCleanup(signal.signal, signal.SIGTERM, signal.getsignal(signal.SIGTERM))
         b = RosBackend(self.out)
+        b.homed = True
         b.IDLE_WAIT, b.POLL_S, b.SETTLE_S = 2.0, 0.01, 0.0
         b.rospy = FakeRospy()
         b.watch = SimpleNamespace(value=False)

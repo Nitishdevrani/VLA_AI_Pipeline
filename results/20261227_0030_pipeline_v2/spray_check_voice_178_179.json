@@ -1,0 +1,126 @@
+[
+ {
+  "id": 178,
+  "spray_ok": true,
+  "samples": 291,
+  "sim_grape": 178,
+  "row_end": false,
+  "filled_pose": false,
+  "nav_align": {
+   "before": [
+    0.032,
+    0.224,
+    124.1
+   ],
+   "after": [
+    0.013,
+    0.066,
+    1.3
+   ],
+   "aligned": true,
+   "side_moves": 2,
+   "align_wall_s": 60.5
+  },
+  "spray_phase_samples": 99,
+  "nozzle_excursion_m": 0.582,
+  "t_spray": [
+   1798332184.164,
+   1798332195.915
+  ],
+  "nozzle": {
+   "along_m": -0.014,
+   "along_range_m": [
+    -0.031,
+    0.082
+   ],
+   "vert_m": -0.086,
+   "dist_m": 0.087,
+   "nearest_grape": 178,
+   "hits_target": true
+  },
+  "camera": {
+   "along_m": -0.157,
+   "along_range_m": [
+    -0.172,
+    -0.063
+   ],
+   "vert_m": -0.103,
+   "dist_m": 0.188,
+   "nearest_grape": 177,
+   "hits_target": false
+  },
+  "C_1": {
+   "along_m": -0.149,
+   "along_range_m": [
+    -0.161,
+    -0.05
+   ],
+   "vert_m": -0.107,
+   "dist_m": 0.183,
+   "nearest_grape": 177,
+   "hits_target": false
+  }
+ },
+ {
+  "id": 179,
+  "spray_ok": true,
+  "samples": 279,
+  "sim_grape": 179,
+  "row_end": false,
+  "filled_pose": false,
+  "nav_align": {
+   "before": [
+    -0.175,
+    0.073,
+    -0.3
+   ],
+   "after": [
+    0.014,
+    -0.009,
+    -1.4
+   ],
+   "aligned": true,
+   "side_moves": 1,
+   "align_wall_s": 18.6
+  },
+  "spray_phase_samples": 96,
+  "nozzle_excursion_m": 0.528,
+  "t_spray": [
+   1798332244.814,
+   1798332256.235
+  ],
+  "nozzle": {
+   "along_m": -0.02,
+   "along_range_m": [
+    -0.033,
+    0.115
+   ],
+   "vert_m": -0.122,
+   "dist_m": 0.124,
+   "nearest_grape": 179,
+   "hits_target": true
+  },
+  "camera": {
+   "along_m": -0.162,
+   "along_range_m": [
+    -0.172,
+    -0.028
+   ],
+   "vert_m": -0.14,
+   "dist_m": 0.215,
+   "nearest_grape": 178,
+   "hits_target": false
+  },
+  "C_1": {
+   "along_m": -0.15,
+   "along_range_m": [
+    -0.161,
+    -0.01
+   ],
+   "vert_m": -0.142,
+   "dist_m": 0.207,
+   "nearest_grape": 178,
+   "hits_target": false
+  }
+ }
+]

@@ -13,6 +13,7 @@ Runs inside the simulator container (system python3 + ROS env) next to the simul
     /routine?name=X&t=TOKEN   POST: call /robot_frasky/Routine with X (MAP, HOMING, BASE_HOME, ...);
                       409 while a plan run is running or stopping
     /plan?t=TOKEN     POST: body = instruction text; returns the checked plan (vinepilot planner), keeps it pending
+    /speech?t=TOKEN   POST: body = WAV recording (16-bit PCM); transcribed on our own GPU node, then planned like /plan
     /execute?t=TOKEN&id=N  POST: run pending plan N (python3 -m vinepilot.execute as a subprocess), one at
                       a time; &confirm=1 for plans whose status is "confirm". 409 if not runnable/not current.
     /stop?t=TOKEN     POST: set the stop flag (rosparam /vinepilot/stop, so CLI executors halt too), kill the
@@ -48,7 +49,8 @@ from std_msgs.msg import Bool, Int64
 SRC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, SRC)  # vinepilot lives next to frasky_mission
 from vinepilot.execute import STOP_PARAM  # noqa: E402
-from vinepilot.planbox import MAX_TEXT, PlanBox  # noqa: E402
+from frasky_mission.mission import RobotPose  # noqa: E402
+from vinepilot.planbox import MAX_AUDIO, MAX_TEXT, PlanBox  # noqa: E402
 
 BEAM_TOPIC = "/robot_frasky/camera/color/image_raw"  # gets the nozzle-aim overlay (nozzle_beam.py)
 ROUTINES = ["HOMING", "MAP", "BASE_HOME", "SPRAY", "APPROACH", "GRASP"]
@@ -286,40 +288,48 @@ PAGE = """<!doctype html><html><head><meta charset="utf-8">
 <title>Frasky live view</title>
 <style>
  :root { --bg:#111418; --fg:#e8eaed; --muted:#9aa0a6; --card:#1b1f24; --accent:#7cc36e; }
- body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.4 system-ui, sans-serif; }
- header { padding:12px 16px; display:flex; flex-wrap:wrap; gap:16px; align-items:center;
+ /* everything fits one window: the bars take their height, main gets the rest, images shrink to fit */
+ * { box-sizing:border-box; }
+ body { margin:0; height:100vh; display:flex; flex-direction:column; overflow:hidden;
+        background:var(--bg); color:var(--fg); font:13px/1.35 system-ui, sans-serif; }
+ header { padding:6px 12px; display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center;
           border-bottom:1px solid #2a2f36; }
  h1 { font-size:16px; margin:0; }
  .stat { color:var(--muted); } .stat b { color:var(--fg); font-weight:600; }
- main { display:grid; grid-template-columns:repeat(auto-fit, minmax(420px, 1fr)); gap:12px; padding:12px 16px; }
- figure { margin:0; background:var(--card); border-radius:8px; overflow:hidden; }
- figure img { width:100%; display:block; background:#000; min-height:200px; }
- figcaption { padding:6px 10px; color:var(--muted); font-size:12px; display:flex; justify-content:space-between; }
+ main { flex:1; min-height:0; display:grid; grid-template-columns:1fr 1fr; grid-auto-rows:minmax(0, 1fr);
+        gap:8px; padding:8px 12px; }
+ main > figure:first-child { grid-row:1 / span %NFEEDS%; }
+ figure { margin:0; min-width:0; min-height:0; background:var(--card); border-radius:8px; overflow:hidden;
+          display:flex; flex-direction:column; }
+ figure img { flex:1; min-height:0; width:100%; height:100%; object-fit:contain; display:block; background:#000; }
+ figcaption { flex:none; padding:3px 10px; color:var(--muted); font-size:12px; display:flex; justify-content:space-between; }
  button.stop { background:#8b2a2a; border-color:#c0504d; font-weight:600; }
  .btns { display:flex; gap:6px; flex-wrap:wrap; }
  button { background:#252b33; color:var(--fg); border:1px solid #3a414b; border-radius:6px;
           padding:5px 10px; cursor:pointer; font:inherit; }
  button:hover { border-color:var(--accent); }
- #box { padding:10px 16px; border-bottom:1px solid #2a2f36; }
+ #box { padding:6px 12px; border-bottom:1px solid #2a2f36; }
  #box form { display:flex; gap:8px; }
  #box input { flex:1; background:var(--card); color:var(--fg); border:1px solid #3a414b; border-radius:6px;
               padding:6px 10px; font:inherit; }
  #box button:disabled { opacity:.45; cursor:default; }
- #plan { margin-top:8px; background:var(--card); border-radius:8px; padding:8px 12px; }
+ #plan { margin-top:6px; background:var(--card); border-radius:8px; padding:6px 12px; max-height:18vh; overflow:auto; }
  #plan:empty { display:none; }
  #plan .st { font-weight:600; } .st.ok { color:var(--accent); } .st.confirm { color:#e6b450; }
  .st.clarify, .st.refuse, .st.error { color:#e5736a; }
  #plan ol { margin:6px 0 0; padding-left:22px; color:var(--muted); font:12px/1.5 ui-monospace, monospace; }
- #exe { margin-top:6px; color:var(--muted); } #exe b { color:var(--fg); }
- #tdwrap { position:relative; overflow:hidden; background:#fafafa; cursor:grab; touch-action:none; }
+ #exe:empty { display:none; }
+ #exe { margin-top:4px; color:var(--muted); } #exe b { color:var(--fg); }
+ #tdwrap { flex:1; min-height:0; position:relative; overflow:hidden; background:#fafafa; cursor:grab; touch-action:none; }
  #tdwrap.drag { cursor:grabbing; }
- #td { transform-origin:0 0; display:block; width:100%; min-height:0; user-select:none; -webkit-user-drag:none; }
+ #td { transform-origin:0 0; background:none; user-select:none; -webkit-user-drag:none; }
  .zb { position:absolute; right:8px; top:8px; display:flex; gap:4px; z-index:2; }
  .zb button { background:#fff; color:#222; border-color:#999; padding:2px 10px; font-weight:600; }
  #alert { display:none; background:#8b2a2a; color:#fff; padding:10px 16px; font-weight:600; cursor:pointer; }
- #act { padding:10px 16px; border-bottom:1px solid #2a2f36; display:grid; gap:4px; }
- #now { font-size:16px; } #now b { color:var(--accent); }
- #ev { list-style:none; margin:0; padding:0; font-size:13px; color:var(--muted); max-height:9.5em; overflow:auto; }
+ #act { padding:4px 12px; border-bottom:1px solid #2a2f36; display:grid; gap:2px; }
+ #run:empty { display:none; }
+ #now { font-size:14px; } #now b { color:var(--accent); }
+ #ev { list-style:none; margin:0; padding:0; font-size:12px; color:var(--muted); max-height:4.2em; overflow:auto; }
  #ev li.ok::before { content:"\2713  "; color:var(--accent); }
  #ev li.warn::before { content:"!  "; color:#e6b450; }
  #ev li.alert { color:#e5736a; } #ev li.alert::before { content:"\26A0  "; }
@@ -336,15 +346,15 @@ PAGE = """<!doctype html><html><head><meta charset="utf-8">
 <section id="box">
  <form id="pf"><input id="txt" maxlength="%MAXTEXT%" autocomplete="off"
    placeholder="Type an instruction, e.g. spray grape 12"><button id="pb">Plan</button>
+  <button id="mic" type="button" title="Click, speak, click again">&#127908; Speak</button>
   <button id="rb" type="button" disabled>Run</button>
   <button id="sb" class="stop" type="button">Stop</button></form>
  <div id="plan"></div><div id="exe"></div>
 </section>
-<main><figure style="grid-column:1/-1"><div id="tdwrap"><div class="zb"><button onclick="zoomBy(1.5)">+</button>
+<main><figure><div id="tdwrap"><div class="zb"><button onclick="zoomBy(1.5)">+</button>
  <button onclick="zoomBy(1/1.5)">&minus;</button><button onclick="zoomReset()">reset</button></div>
  <img id="td" src="topdown.jpg" alt="top-down map" draggable="false"></div>
- <figcaption><span>Top-down map, north up. Scroll or +/&minus; to zoom, drag to move, double-click to reset.
- Each grape: sign number above (green), our map id below (grey). Red = current target.</span><span></span></figcaption>
+ <figcaption><span title="Drag to move, double-click to reset. Each grape: sign number above (green), our map id below (grey).">Map, north up. Scroll to zoom. Red = current target.</span><span></span></figcaption>
  </figure>%FEEDS%</main>
 <script>
 async function poll() {
@@ -490,6 +500,46 @@ document.getElementById('pf').addEventListener('submit', async ev => {
   } catch (e) { showPlan({status: 'error', message: String(e)}); }
   document.getElementById('pb').disabled = false;
 });
+// speech: record the microphone, send it as 16 kHz WAV when clicked again; the heard text lands in the input box
+let rec = null;
+function wav16k(chunks, rate) {
+  const n = chunks.reduce((s, c) => s + c.length, 0), x = new Float32Array(n);
+  let o = 0; for (const c of chunks) { x.set(c, o); o += c.length; }
+  const m = Math.floor(n * 16000 / rate), v = new DataView(new ArrayBuffer(44 + 2 * m));
+  const str = (p, s) => { for (let i = 0; i < s.length; i++) v.setUint8(p + i, s.charCodeAt(i)); };
+  str(0, 'RIFF'); v.setUint32(4, 36 + 2 * m, true); str(8, 'WAVEfmt '); v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 16000, true); v.setUint32(28, 32000, true);
+  v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, 2 * m, true);
+  for (let i = 0; i < m; i++) {
+    const a = Math.floor(i * rate / 16000), b = Math.max(a + 1, Math.floor((i + 1) * rate / 16000));
+    let s = 0; for (let j = a; j < b && j < n; j++) s += x[j];
+    v.setInt16(44 + 2 * i, Math.max(-1, Math.min(1, s / (b - a))) * 32767, true);
+  }
+  return v.buffer;
+}
+document.getElementById('mic').addEventListener('click', async () => {
+  const mic = document.getElementById('mic'), note = t => document.getElementById('plan').replaceChildren(el('div', 'stat', t));
+  if (rec) {
+    const r = rec; rec = null;
+    r.node.disconnect(); r.stream.getTracks().forEach(t => t.stop());
+    const body = wav16k(r.chunks, r.ctx.sampleRate); r.ctx.close();
+    mic.innerHTML = '&#127908; Speak'; mic.disabled = true; note('listening back...');
+    try {
+      const res = await fetch('speech?t=' + tok(), {method: 'POST', body}), p = await readReply(res);
+      if (p.heard) document.getElementById('txt').value = p.heard;
+      showPlan(res.ok ? p : {status: 'error', message: p.message || ('HTTP ' + res.status)});
+    } catch (e) { showPlan({status: 'error', message: String(e)}); }
+    mic.disabled = false; return;
+  }
+  if (!navigator.mediaDevices) return note('The browser only allows the microphone on http://localhost (the tunnel) or https.');
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({audio: {channelCount: 1}}), ctx = new AudioContext();
+    const node = ctx.createScriptProcessor(4096, 1, 1), chunks = [];
+    node.onaudioprocess = e => chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+    ctx.createMediaStreamSource(stream).connect(node); node.connect(ctx.destination);
+    rec = {stream, ctx, node, chunks}; mic.innerHTML = '&#9209; Done'; note('recording: speak, then click Done');
+  } catch (e) { note('no microphone: ' + e.message); }
+});
 document.getElementById('rb').addEventListener('click', async () => {
   if (!pending) return;
   const r = await fetch('execute?t=' + tok() + '&id=' + pending.plan_id + (pending.status === 'confirm' ? '&confirm=1' : ''), {method: 'POST'});
@@ -538,7 +588,7 @@ def make_handler(state, token):
                     for i, f in enumerate(state.feeds))
                 btns = "".join('<button onclick="routine(\'%s\')">%s</button>' % (n, n) for n in ROUTINES)
                 self._send(200, PAGE.replace("%FEEDS%", feeds).replace("%BUTTONS%", btns)
-                           .replace("%MAXTEXT%", str(MAX_TEXT)),
+                           .replace("%MAXTEXT%", str(MAX_TEXT)).replace("%NFEEDS%", str(max(1, len(state.feeds)))),
                            "text/html; charset=utf-8")
             elif p == "/topdown.jpg":
                 try:
@@ -582,7 +632,15 @@ def make_handler(state, token):
 
         def _box(self, path, q):
             try:
-                if path == "/plan":
+                if path == "/speech":
+                    try:
+                        n = int(self.headers.get("Content-Length", 0))
+                    except ValueError:
+                        n = -1
+                    if not 0 < n <= MAX_AUDIO:
+                        return self._json(400, {"status": "error", "message": "empty or too long recording"})
+                    code, body = state.box.speech(self.rfile.read(n))
+                elif path == "/plan":
                     try:
                         n = int(self.headers.get("Content-Length", 0))
                     except ValueError:
@@ -605,12 +663,12 @@ def make_handler(state, token):
 
         def do_POST(self):
             u = urlparse(self.path)
-            if u.path not in ("/routine", "/plan", "/execute", "/stop"):
+            if u.path not in ("/routine", "/plan", "/speech", "/execute", "/stop"):
                 return self._send(404, "not found")
             q = parse_qs(u.query)
             if not authorized(q):
                 return self._send(403, "wrong or missing token: open the page with ?t=<token>")
-            if u.path in ("/plan", "/execute", "/stop"):
+            if u.path in ("/plan", "/speech", "/execute", "/stop"):
                 return self._box(u.path, q)
             name = q.get("name", [""])[0]
             if name not in ROUTINES:
@@ -649,13 +707,16 @@ def main():
     ap.add_argument("--llm-url", default="", help="planner server base URL; default: read the file --llm-url-file")
     ap.add_argument("--llm-url-file", default="/out/planner_url", help="read lazily on each /plan request")
     ap.add_argument("--llm-model", default="qwen3.5-9b")
+    ap.add_argument("--speech-url-file", default="/out/speech_url", help="address of src/speech/asr_server.py")
     ap.add_argument("--map", default="/out/crop_map_db/test_mapping.json", help="reloaded on each /plan request")
     ap.add_argument("--runs-dir", default="/out/runs", help="one folder per executed plan")
     a = ap.parse_args()
     rospy.init_node("live_view", anonymous=True, disable_signals=True)
     state = State(a.topics, a)
+    robot = RobotPose()
     state.box = PlanBox(a.map, a.runs_dir, SRC, a.llm_url, a.llm_url_file, a.llm_model,
-                        busy=lambda: bool(state.routine_status),
+                        robot_xy=lambda: robot.pose and robot.pose[:2],
+                        busy=lambda: bool(state.routine_status), speech_url_file=a.speech_url_file,
                         set_stop=lambda: rospy.set_param(STOP_PARAM, True))
     srv = ThreadingHTTPServer((a.bind, a.port), make_handler(state, a.token))
     srv.daemon_threads = True

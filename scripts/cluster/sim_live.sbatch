@@ -33,9 +33,14 @@
 #     must be 'grape'), WEIGHTS=init_org the fine-tuned YOLOv8m from the organizers' weights (finetune_init_org.pt),
 #     WEIGHTS=organizers the organizers' copy (checkpoints/frasky_yolo/weights_organizers.pt),
 #     WEIGHTS=image the image's own file untouched. The node reads $(rospack find frasky_detection)/config/weights.pt.
+#   - CALIB: camera calibration bound over autonomous_task/robots/frasky/config/chain.yaml. Default
+#     configs/sim_calibration/chain.yaml (matches the simulated camera); CALIB=image keeps the image's own file.
+#     Maps made with one calibration must not be sprayed with the other (goals differ by one grape).
 #   - AUTOMAP=1 (needs MAPPING=1) runs one unattended mapping pass and ends the job:
 #     wait for the detector, `gz physics -u ${PHYS_HZ:-400}` (real-time factor ~0.4), diag_logger.py, HOMING + MAP,
 #     stop mapping.launch, copy the map to $OUT/result/, score it with src/eval/score_mapping.py ($OUT/result/metrics.json).
+#   - TASK=<file.sh> runs that script in the container once the simulator is up (ROS env, src/ on PYTHONPATH, output
+#     folder /out, TASK_ARGS passed on, PLAN=<file> copied to /out/plan.json), then ends the job. E.g. scripts/cluster/task_execute.sh.
 #   - $OUT/inctr.sh runs a command in this job's container with the ROS env and src/ on PYTHONPATH:
 #     srun -X --jobid=<jobid> --overlap $OUT/inctr.sh "exec python3 -m vinepilot.execute /out/plan.json ..."
 #     (-X and exec: one Ctrl-C then reaches the executor, which stops the robot; see docs/LEONARDO_SETUP.md)
@@ -70,6 +75,8 @@ cp "$SIMDIR/mapping_first_row.json" "$OUT/crop_map_db/mapping_first_row.json"
 if [ -n "${SEED_MAP:-}" ]; then
   cp "$SEED_MAP" "$OUT/crop_map_db/test_mapping.json" && echo "map seeded from $SEED_MAP" \
     || echo "!!! SEED_MAP $SEED_MAP could not be copied"
+  # pictures of the grapes beside the map (mapping.build_map --pictures <folder of the map>/rows)
+  [ -d "$(dirname "$SEED_MAP")/rows" ] && cp -r "$(dirname "$SEED_MAP")/rows" "$OUT/crop_map_db/grape_pictures"
 fi
 # crop_map_db writes a timestamped copy to time/ on every store; the image has no such folder
 mkdir -p "$OUT/crop_map_db/time"
@@ -92,6 +99,15 @@ else
   echo "detector weights: $WEIGHTS sha256 $(sha256sum "$OUT/weights.pt" | cut -c1-16)"
 fi
 
+CBIND=()
+CALIB=${CALIB:-$PROJ_DIR/configs/sim_calibration/chain.yaml}
+if [ "$CALIB" != image ]; then
+  [ -s "$CALIB" ] || { echo "!!! CALIB $CALIB not found"; exit 1; }
+  cp "$CALIB" "$OUT/chain.yaml"
+  CBIND=(-B "$OUT/chain.yaml":$CWS/frasky_ws/autonomous_task/robots/frasky/config/chain.yaml)
+fi
+echo "camera calibration: $CALIB"
+
 # Jobs can share a node (host network): per-job display, ROS master and Gazebo master ports.
 # Two jobs on lrdn2674 both took 11311 and the second simulator died (72429/72430, 16 Dec).
 DNUM=$((100 + SLURM_JOB_ID % 900))
@@ -111,6 +127,7 @@ CTR=($CONTAINER exec --nv --no-mount home,bind-paths --no-home --writable-tmpfs
   -B "$SIMDIR/my_pkgs":$CWS/my_pkgs
   -B "$PROJ_DIR/src":/src
   ${WBIND[@]+"${WBIND[@]}"}
+  ${CBIND[@]+"${CBIND[@]}"}
   "$SIF")
 # ros.env sets ROS_MASTER_URI to :11311, so the per-job ports are exported after it
 ROSENV='export HOME=/home/frasky_ws_container; source /opt/ros/noetic/setup.bash; source $HOME/catkin_ws/devel/setup.bash; source $HOME/catkin_ws/src/ros.env'"; export ROS_MASTER_URI=http://127.0.0.1:$RPORT GAZEBO_MASTER_URI=http://127.0.0.1:$GPORT"
@@ -138,7 +155,7 @@ kill -0 $XVFB_PID 2>/dev/null || { echo "!!! Xvfb failed:"; cat "$OUT/xvfb.log";
 
 cleanup() {
   echo "=== $(date) shutting down"
-  kill ${PLAN_PID:-} 2>/dev/null   # TERM: background jobs of a script ignore SIGINT, and vllm_serve.sh traps TERM
+  kill ${PLAN_PID:-} ${ASR_PID:-} 2>/dev/null   # TERM: background jobs of a script ignore SIGINT, and vllm_serve.sh traps TERM
   kill -INT ${MAPL_PID:-} ${LIVE_PID:-} ${GZC_PID:-} ${VNC_PID:-} $SIM_PID 2>/dev/null; sleep 15
   kill -9 ${MAPL_PID:-} ${LIVE_PID:-} ${GZC_PID:-} ${VNC_PID:-} ${PLAN_PID:-} $SIM_PID 2>/dev/null
   kill $XVFB_PID 2>/dev/null
@@ -148,8 +165,13 @@ trap cleanup EXIT TERM
 if [ "${PLANNER:-0}" = 1 ]; then
   PPORT=$((PORT + 500))
   echo "=== $(date) planner (vLLM) on $(hostname):$PPORT, log $OUT/planner.log"
-  ENDPOINT_FILE="$OUT/planner_endpoint" bash "$PROJ_DIR/scripts/cluster/vllm_serve.sh" "$OUT" "$PPORT" >"$OUT/planner.log" 2>&1 &
+  EXTRA_ARGS="${EXTRA_ARGS-}" MAXSEQS="${MAXSEQS:-64}" ENDPOINT_FILE="$OUT/planner_endpoint" \
+    bash "$PROJ_DIR/scripts/cluster/vllm_serve.sh" "$OUT" "$PPORT" >"$OUT/planner.log" 2>&1 &
   PLAN_PID=$!
+  echo "=== $(date) speech to text (Whisper) on $(hostname):$((PPORT + 1)), log $OUT/speech.log"
+  "$HEAVY/envs/vllm/bin/python" "$PROJ_DIR/src/speech/asr_server.py" --model "$HEAVY/checkpoints/whisper-large-v3" \
+    --port $((PPORT + 1)) --url-file "$OUT/speech_url" >"$OUT/speech.log" 2>&1 &
+  ASR_PID=$!
 fi
 
 echo "=== $(date) simulator"
@@ -198,17 +220,24 @@ if [ "${AUTOMAP:-0}" = 1 ]; then
   done
   if [ $ready = 1 ]; then echo "=== $(date) detector publishing after $((i*10)) s"
   else echo "!!! no crop_data message in 5 min, starting MAP anyway; tail of mapping_launch.log:"; tail -15 "$OUT/mapping_launch.log"; fi
-  inctr "export PYTHONPATH=/src:\$PYTHONPATH; cd /src/frasky_mission && python3 diag_logger.py --out /out/diag --every-n 5" >"$OUT/diag_logger.log" 2>&1 &
+  inctr "export PYTHONPATH=/src:\$PYTHONPATH; cd /src/frasky_mission && python3 diag_logger.py --out /out/diag --every-n 2" >"$OUT/diag_logger.log" 2>&1 &
   DIAG_PID=$!
   sleep 15
   echo "=== $(date) HOMING + MAP (physics ${PHYS_HZ:-400} Hz)"
   inctr "gz physics -u ${PHYS_HZ:-400}; sleep 2; cd /src/frasky_mission && python3 routine.py HOMING MAP --timeout 10800 --log /out/routines.jsonl" \
     >"$OUT/map_routines.log" 2>&1
   echo "=== $(date) routines done:"; cat "$OUT/routines.jsonl"
-  # MAP reports "done" even when move_base gave up on a goal and a lane was never driven
-  NAB=$(grep -ac "goal finished with state: ABORTED" "$OUT/sim_roslaunch.log")
-  echo "move_base goals aborted during the run: $NAB"; echo "$NAB" > "$OUT/result/nav_aborts.txt"
-  [ "$NAB" = 0 ] || echo "!!! navigation aborted $NAB goal(s): the route may be incomplete, check per-side counts"
+  # MAP reports "done" even when move_base gave up on a goal and a lane was never driven: drive again (the frames of
+  # all passes are combined by mapping.build_map), at most MAP_PASSES passes
+  NAB=$(grep -ac "goal finished with state: ABORTED" "$OUT/sim_roslaunch.log"); LAST=0; PASS=1
+  while [ "$NAB" -gt "$LAST" ] && [ $PASS -lt ${MAP_PASSES:-3} ]; do
+    PASS=$((PASS + 1)); LAST=$NAB
+    echo "!!! $(date) navigation aborted $NAB goal(s): MAP pass $PASS"
+    inctr "rosservice call /move_base/clear_costmaps '{}' >/dev/null; cd /src/frasky_mission && python3 routine.py BASE_HOME MAP --timeout 10800 --log /out/routines.jsonl" \
+      >>"$OUT/map_routines.log" 2>&1
+    NAB=$(grep -ac "goal finished with state: ABORTED" "$OUT/sim_roslaunch.log")
+  done
+  echo "move_base goals aborted during the run: $NAB, MAP passes: $PASS"; echo "$NAB" > "$OUT/result/nav_aborts.txt"
   sleep 5
   inctr "pkill -INT -f diag_logger.py; pkill -INT -f mapping.launch" 2>/dev/null
   sleep 30; kill ${DIAG_PID:-} 2>/dev/null
@@ -217,7 +246,23 @@ if [ "${AUTOMAP:-0}" = 1 ]; then
   PY=$HEAVY/envs/yolo/bin/python; [ -x "$PY" ] || PY=python3
   module load python/3.11.7 >/dev/null 2>&1
   "$PY" "$PROJ_DIR/src/eval/score_mapping.py" "$OUT/result/test_mapping.json" --json "$OUT/result/metrics.json" | tee "$OUT/result/score.txt"
+  # second stage: grapes from every logged frame, ids read from the number signs
+  ( cd "$PROJ_DIR/src" && "$PY" -m mapping.build_map --diag "$OUT/diag" --raw "$OUT/result/test_mapping.json" \
+      --weights "$OUT/weights.pt" --pictures "$OUT/result/rows" --out "$OUT/result/mapping.json" ) 2>&1 | tee "$OUT/result/build_map.log"
+  "$PY" "$PROJ_DIR/src/eval/score_map_ids.py" "$OUT/result/mapping.json" | tee -a "$OUT/result/score.txt"
   echo "=== $(date) AUTOMAP finished"
+  exit 0
+fi
+
+if [ -n "${TASK:-}" ]; then
+  cp "$TASK" "$OUT/task.sh"
+  if [ -n "${SPOKEN:-}" ]; then   # folder with recordings: the whole pipeline by voice (task_speech.sh)
+    cp -r "$SPOKEN" "$OUT/spoken"; cp "$PROJ_DIR/scripts/cluster/task_speech.py" "$OUT/"; TASK_ARGS="$PORT /out/spoken"
+  fi
+  [ -z "${PLAN:-}" ] || cp "$PLAN" "$OUT/plan.json"
+  echo "=== $(date) task $TASK ${TASK_ARGS:-}"
+  inctr "export PYTHONPATH=/src:\$PYTHONPATH; bash /out/task.sh ${TASK_ARGS:-}" >"$OUT/task.log" 2>&1
+  echo "=== $(date) task ended with $?"; tail -5 "$OUT/task.log"
   exit 0
 fi
 
